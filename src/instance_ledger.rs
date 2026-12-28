@@ -395,7 +395,10 @@ impl Ledger {
     }
 
     fn append(&self, line: &str) -> io::Result<()> {
-        let mut journal = self.journal.lock().unwrap_or_else(|e| e.into_inner());
+        let mut journal = self
+            .journal
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         journal
             .as_mut()
             .ok_or_else(|| io::Error::other("執行個體紀錄已關閉"))?
@@ -761,7 +764,10 @@ impl Ledger {
     /// 正常結束時，若沒有未釋放的日誌項目，移除自身日誌。
     pub(super) fn close_if_clean(&self) {
         if self.outstanding.load(Ordering::Relaxed) == 0 {
-            let journal = self.journal.lock().unwrap_or_else(|e| e.into_inner());
+            let journal = self
+                .journal
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             if let Some(journal) = journal.as_ref() {
                 let _ = controlled_temp::delete_handle(journal);
             }

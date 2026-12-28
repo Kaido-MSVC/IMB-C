@@ -8,14 +8,14 @@ fn main() {
     let root = PathBuf::from(std::env::args_os().nth(1).expect("project root"))
         .canonicalize()
         .unwrap();
-    let engine = std::env::var_os("IMBC_TEST_ENGINE")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target/release/ImageMagick/magick.exe"));
+    let engine = std::env::var_os("IMBC_TEST_ENGINE").map_or_else(
+        || root.join("target/release/ImageMagick/magick.exe"),
+        PathBuf::from,
+    );
     let tools = engine.parent().unwrap().parent().unwrap().join("JXL");
     let f = root.join("tests/fixtures");
     let out = std::env::var_os("IMBC_TEST_OUTPUT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("work/v13-regression"));
+        .map_or_else(|| root.join("work/v13-regression"), PathBuf::from);
     fs::create_dir_all(&out).unwrap();
     let c = AtomicBool::new(false);
     let opt = engine::Options::default();

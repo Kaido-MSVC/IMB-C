@@ -103,7 +103,7 @@ mod tests {
                 .unwrap();
                 assert!(output.is_file());
                 queue.submit((input.clone(), output)).unwrap();
-            })
+            });
         });
         assert!(verified.try_recv().is_err());
         for _ in 0..3 {
@@ -136,7 +136,7 @@ mod tests {
             (1..=2).into_par_iter().for_each(|n| {
                 barrier.wait(); // Both conversion workers must actually execute concurrently.
                 queue.submit(n).unwrap();
-            })
+            });
         });
         assert_eq!(processed.load(Ordering::SeqCst), 0);
         assert_eq!(queue.submit(3), Err(3)); // bounded, no producer wait
@@ -148,10 +148,10 @@ mod tests {
     }
     #[test]
     fn closed_consumer_returns_work_and_finish_reports_panic() {
-        let queue = Queue::new(0, |_: ()| {}).unwrap();
+        let queue = Queue::new(0, |(): ()| {}).unwrap();
         assert!(queue.submit(()).is_err());
         queue.finish().unwrap();
-        let queue = Queue::new(1, |_: ()| panic!("fixture")).unwrap();
+        let queue = Queue::new(1, |(): ()| panic!("fixture")).unwrap();
         queue.submit(()).unwrap();
         assert!(queue.finish().is_err());
     }

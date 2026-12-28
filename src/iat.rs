@@ -227,7 +227,7 @@ fn run_budgeted(
     let result: Result<i32, String> = (|| {
         let code = loop {
             #[cfg(test)]
-            if WATCH_TREE.with(|v| v.get()) {
+            if WATCH_TREE.with(std::cell::Cell::get) {
                 let handles = child.process_handles().map_err(|e| e.to_string())?;
                 OBSERVED_TREE.with(|v| {
                     if handles.len() > v.borrow().len() {

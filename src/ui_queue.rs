@@ -181,7 +181,7 @@ fn import(app: &AppWindow, files: &RefCell<Vec<PathBuf>>, paths: Vec<PathBuf>) {
                 }
             }
             Ok(meta) if meta.is_file() && engine::Format::input(&path).is_ok() => {
-                incoming.push(path)
+                incoming.push(path);
             }
             Ok(_) => warnings.push(format!(
                 "{}：{}",

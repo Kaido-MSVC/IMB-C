@@ -901,7 +901,7 @@ impl Sandbox {
         let input = duplicate(input.as_raw_handle(), 0x120089)?; // FILE_GENERIC_READ，無寫入／刪除權限
         let (out_read, out_write) = pipe()?;
         #[cfg(test)]
-        if TEST_HOLD_PIPE.with(|v| v.get()) {
+        if TEST_HOLD_PIPE.with(std::cell::Cell::get) {
             TEST_HELD_PIPE.with(|v| *v.borrow_mut() = Some(out_write.try_clone().unwrap()));
         }
         let (err_read, err_write) = pipe()?;
@@ -940,7 +940,7 @@ impl Sandbox {
                 1,
                 0x0008040c,
                 env.as_mut_ptr().cast(),
-                cwd.as_ref().map_or(std::ptr::null(), |v| v.as_ptr()),
+                cwd.as_ref().map_or(std::ptr::null(), std::vec::Vec::as_ptr),
                 &raw mut startup,
                 &raw mut info,
             )
@@ -960,7 +960,7 @@ impl Sandbox {
         let result = self
             .container
             .delete_profile()
-            .and_then(|_| app_container_sid(child.process.as_raw_handle()))
+            .and_then(|()| app_container_sid(child.process.as_raw_handle()))
             .and_then(|actual| {
                 if actual == self.container.sid_text {
                     Ok(())
@@ -968,7 +968,7 @@ impl Sandbox {
                     Err(io::Error::other("引擎 AppContainer 驗證失敗"))
                 }
             })
-            .and_then(|_| integrity(child.process.as_raw_handle()))
+            .and_then(|()| integrity(child.process.as_raw_handle()))
             .and_then(|level| {
                 admin_attributes(child.process.as_raw_handle()).and_then(|attrs| {
                     check_admin_attributes(attrs)?;
@@ -977,7 +977,7 @@ impl Sandbox {
             })
             .and_then(|level| {
                 #[cfg(test)]
-                let reject = TEST_REJECT_BEFORE_RESUME.with(|v| v.get());
+                let reject = TEST_REJECT_BEFORE_RESUME.with(std::cell::Cell::get);
                 #[cfg(not(test))]
                 let reject = false;
                 if level == 4096 && !reject {
@@ -986,7 +986,7 @@ impl Sandbox {
                     Err(io::Error::other("引擎 Low IL 驗證失敗"))
                 }
             })
-            .and_then(|_| {
+            .and_then(|()| {
                 if unsafe { ResumeThread(thread.as_raw_handle()) } == 1 {
                     Ok(())
                 } else {

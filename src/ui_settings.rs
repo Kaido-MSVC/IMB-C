@@ -132,7 +132,8 @@ pub(crate) fn connect(
     app.on_settings(move || {
         let w = sw.unwrap();
         if w.show().is_ok() {
-            w.window().with_winit_window(|parent| parent.focus_window());
+            w.window()
+                .with_winit_window(slint::winit_030::winit::window::Window::focus_window);
         }
     });
     let sw = settings.as_weak();

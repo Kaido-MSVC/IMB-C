@@ -9,18 +9,22 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
-    let rc = env::var_os("RC").map(PathBuf::from).unwrap_or_else(|| {
-        let root = PathBuf::from(env::var_os("ProgramFiles(x86)").expect("Windows SDK required"))
-            .join("Windows Kits/10/bin");
-        let mut candidates: Vec<_> = std::fs::read_dir(root)
-            .expect("Install Windows SDK")
-            .filter_map(Result::ok)
-            .map(|x| x.path().join("x64/rc.exe"))
-            .filter(|x| x.is_file())
-            .collect();
-        candidates.sort();
-        candidates.pop().expect("rc.exe not found; set RC")
-    });
+    let rc = env::var_os("RC").map_or_else(
+        || {
+            let root =
+                PathBuf::from(env::var_os("ProgramFiles(x86)").expect("Windows SDK required"))
+                    .join("Windows Kits/10/bin");
+            let mut candidates: Vec<_> = std::fs::read_dir(root)
+                .expect("Install Windows SDK")
+                .filter_map(Result::ok)
+                .map(|x| x.path().join("x64/rc.exe"))
+                .filter(|x| x.is_file())
+                .collect();
+            candidates.sort();
+            candidates.pop().expect("rc.exe not found; set RC")
+        },
+        PathBuf::from,
+    );
     // GUI／CLI 必須以靜態 CRT 建置：程式本身不載入可再散布的 Microsoft DLL，
     // 隨包的 Microsoft DLL 只由 ImageMagick 引擎使用（.cargo/config.toml 設定；
     // 若以 RUSTFLAGS 覆寫 config，需自行加入 -C target-feature=+crt-static）。

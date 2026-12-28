@@ -129,14 +129,14 @@ fn parse(args: Vec<OsString>) -> Result<Args, String> {
                     "tiff" | "tif" => engine::Format::Tiff,
                     "jxl" => engine::Format::Jxl,
                     _ => return Err("unsupported format".into()),
-                })
+                });
             }
             "--mode" => {
                 mode = Some(match value.to_str() {
                     Some("lossless") => true,
                     Some("lossy") => false,
                     _ => return Err("mode must be lossless or lossy".into()),
-                })
+                });
             }
             "--quality" => {
                 quality_set = true;
@@ -144,7 +144,7 @@ fn parse(args: Vec<OsString>) -> Result<Args, String> {
                     .to_str()
                     .and_then(|s| s.parse::<u8>().ok())
                     .filter(|q| (1..=100).contains(q))
-                    .ok_or("quality must be 1..100")?
+                    .ok_or("quality must be 1..100")?;
             }
             _ => return Err(format!("unknown option {key}")),
         }
@@ -213,7 +213,7 @@ fn help_requested(args: &[OsString]) -> bool {
 fn write_info(mut output: impl Write, text: &str) -> i32 {
     match output
         .write_all(text.as_bytes())
-        .and_then(|_| output.flush())
+        .and_then(|()| output.flush())
     {
         Ok(()) => 0,
         Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => 0,

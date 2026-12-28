@@ -157,7 +157,7 @@ impl ProcessGuard {
         let mut child = command.spawn()?;
         let result = self
             .assign(&child)
-            .and_then(|_| Self::resume_primary(&child));
+            .and_then(|()| Self::resume_primary(&child));
         if let Err(e) = result {
             self.terminate();
             let _ = child.kill();

@@ -554,7 +554,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             ui_settings::set_probe_status(&w, Err(e));
                         });
                         let _ = weak.upgrade_in_event_loop(move |a| {
-                            a.set_log(append_log(&a.get_log(), &line).into())
+                            a.set_log(append_log(&a.get_log(), &line).into());
                         });
                         None
                     }
@@ -599,15 +599,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 Some(Err(e)) => {
                     let line = format!("{}（{e}）", i18n::v14(lang, 15));
                     let _ = weak.upgrade_in_event_loop(move |a| {
-                        a.set_log(append_log(&a.get_log(), &line).into())
+                        a.set_log(append_log(&a.get_log(), &line).into());
                     });
                     None
                 }
                 None => None,
             };
             let workers = std::thread::available_parallelism()
-                .map(|n| n.get())
-                .unwrap_or(1)
+                .map_or(1, std::num::NonZero::get)
                 .min(2);
             let result = rayon::ThreadPoolBuilder::new().num_threads(workers).build();
             if let Ok(pool) = result {
@@ -645,7 +644,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 let text =
                                     format!("{}：{name}", i18n::v14(lang, 8 + usize::from(stage)));
                                 let _ = stage_weak.upgrade_in_event_loop(move |a| {
-                                    a.set_active_stage(text.into())
+                                    a.set_active_stage(text.into());
                                 });
                             },
                         );
@@ -667,7 +666,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                             let _ = weak.upgrade_in_event_loop(move |a| {
                                                 a.set_validation_queued(
                                                     a.get_validation_queued().max(queued as i32),
-                                                )
+                                                );
                                             });
                                             record_here = false;
                                             external_text = format!("\n  {}", i18n::v14(lang, 17));
@@ -723,7 +722,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                     .min(1.0),
                             );
                         });
-                    })
+                    });
                 });
             } else {
                 let _ = weak.upgrade_in_event_loop(move |a| {
@@ -743,7 +742,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     system_stopped.store(true, Ordering::Relaxed);
                     let line = i18n::v14(lang, 18);
                     let _ = weak.upgrade_in_event_loop(move |a| {
-                        a.set_log(append_log(&a.get_log(), line).into())
+                        a.set_log(append_log(&a.get_log(), line).into());
                     });
                 }
             }
@@ -824,11 +823,17 @@ struct ReportFile(Arc<std::sync::Mutex<Option<PathBuf>>>);
 impl ReportFile {
     fn set(&self, path: Option<PathBuf>) -> String {
         let shown = path.as_ref().map(engine::display_path).unwrap_or_default();
-        *self.0.lock().unwrap_or_else(|e| e.into_inner()) = path;
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = path;
         shown
     }
     fn get(&self) -> Option<PathBuf> {
-        self.0.lock().unwrap_or_else(|e| e.into_inner()).clone()
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
     }
 }
 

@@ -398,7 +398,7 @@ impl Job {
                     "暫存根目錄 {} 是網路路徑，隔離引擎（AppContainer）無法存取；本次改用本機受控暫存 {}",
                     display_path(&original),
                     display_path(root)
-                ))
+                ));
             });
         }
         let dir = std::sync::Arc::new(
@@ -437,7 +437,7 @@ impl Job {
                 dir.path().to_owned(),
                 Instant::now() + Duration::from_secs(600),
                 false,
-            ))
+            ));
         });
         JOB_BUDGET
             .with(|b| *b.borrow_mut() = Some(std::sync::Arc::new(engine_limits::Budget::new())));
@@ -526,8 +526,7 @@ fn job_dir() -> PathBuf {
     JOB.with(|j| {
         j.borrow()
             .as_ref()
-            .map(|v| v.0.clone())
-            .unwrap_or_else(std::env::temp_dir)
+            .map_or_else(std::env::temp_dir, |v| v.0.clone())
     })
 }
 fn job_cwd() -> PathBuf {
@@ -824,7 +823,7 @@ fn run_with_timeout(
             args.iter()
                 .filter(|a| a.ends_with(":-") || a.starts_with('-') && a.len() < 3)
                 .take(4)
-                .cloned()
+                .copied()
                 .collect::<Vec<_>>()
                 .join(" ")
         ),
@@ -883,7 +882,7 @@ fn run_child(
         v.borrow_mut().push(
             filesystem_safety::final_path(source)
                 .unwrap_or_else(|e| PathBuf::from(format!("ERR {e}"))),
-        )
+        );
     });
     if engine
         .file_name()
@@ -931,7 +930,7 @@ fn run_child(
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000); // CREATE_NO_WINDOW
     }
-    let (pixels, depth, channels) = JOB_IMAGE.with(|v| v.get());
+    let (pixels, depth, channels) = JOB_IMAGE.with(std::cell::Cell::get);
     let memory = engine_memory::Lease::acquire(
         engine_memory::profile(pixels, depth, channels, args),
         || check_job(cancel),
@@ -970,7 +969,7 @@ fn run_child(
     let native_write_limit = engine_limits::native_write_limit();
     let readers_stopped = AtomicBool::new(false);
     #[cfg(test)]
-    let panic_readers = TEST_READER_PANIC.with(|v| v.get());
+    let panic_readers = TEST_READER_PANIC.with(std::cell::Cell::get);
     let result = std::thread::scope(|scope| {
         let _stop_on_unwind = engine_limits::StopReaders(&readers_stopped);
         let out_reader = scope.spawn(|| {
@@ -1091,7 +1090,7 @@ fn run_child(
         #[cfg(test)]
         let tree_result = {
             TEST_TREE_CONFIRMED.with(|v| v.set(tree_result.is_ok()));
-            if tree_result.is_ok() && TEST_TREE_FAILURE.with(|v| v.get()) {
+            if tree_result.is_ok() && TEST_TREE_FAILURE.with(std::cell::Cell::get) {
                 Err(std::io::Error::other("injected tree confirmation failure"))
             } else {
                 tree_result
@@ -3100,7 +3099,7 @@ mod tests {
         let input = job_file().unwrap();
         let output = job_file().unwrap();
         JOB.with(|j| {
-            j.borrow_mut().as_mut().unwrap().1 = Instant::now() - Duration::from_millis(1)
+            j.borrow_mut().as_mut().unwrap().1 = Instant::now() - Duration::from_millis(1);
         });
         let off = AtomicBool::new(false);
         let e = run(Path::new("must-not-launch.exe"), &[], &input, &output, &off).unwrap_err();
@@ -3819,9 +3818,7 @@ mod tests {
     #[test]
     #[ignore = "Requires ImageMagick; IMBC_TEST_ENGINE selects the packaged engine"]
     fn imagemagick_matrix_and_failures() {
-        let engine = std::env::var_os("IMBC_TEST_ENGINE")
-            .map(PathBuf::from)
-            .unwrap_or_else(locate_engine);
+        let engine = std::env::var_os("IMBC_TEST_ENGINE").map_or_else(locate_engine, PathBuf::from);
         assert!(engine.is_file());
         let dir = tempfile::tempdir().unwrap();
         let off = AtomicBool::new(false);

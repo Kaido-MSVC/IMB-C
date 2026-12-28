@@ -101,7 +101,7 @@ fn parse(text: &str) -> Preferences {
         if let Some((k, v)) = line.split_once('=') {
             match k.trim() {
                 "language" => {
-                    p.language = LANGUAGES.iter().position(|s| *s == v.trim()).unwrap_or(0) as i32
+                    p.language = LANGUAGES.iter().position(|s| *s == v.trim()).unwrap_or(0) as i32;
                 }
                 "theme" => p.theme = THEMES.iter().position(|s| *s == v.trim()).unwrap_or(0) as i32,
                 "format" => {
@@ -109,7 +109,7 @@ fn parse(text: &str) -> Preferences {
                         .parse::<i32>()
                         .ok()
                         .filter(|n| (0..=7).contains(n))
-                        .unwrap_or(0)
+                        .unwrap_or(0);
                 }
                 "source_folder_hex" => p.source_folder = unhex(v),
                 "output_folder_hex" => p.output_folder = unhex(v),
@@ -118,7 +118,7 @@ fn parse(text: &str) -> Preferences {
                         .parse::<i32>()
                         .ok()
                         .filter(|n| (1..=100).contains(n))
-                        .unwrap_or(90)
+                        .unwrap_or(90);
                 }
                 "webp_lossless" => p.webp_lossless = v != "false",
                 "avif_lossless" => p.avif_lossless = v == "true",
@@ -128,7 +128,7 @@ fn parse(text: &str) -> Preferences {
                         .parse::<i32>()
                         .ok()
                         .filter(|n| (1..=99).contains(n))
-                        .unwrap_or(90)
+                        .unwrap_or(90);
                 }
                 "iat_path_hex" => p.iat_path = unhex(v),
                 "iat_enabled" => p.iat_enabled = v == "true",

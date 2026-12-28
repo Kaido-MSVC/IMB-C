@@ -611,7 +611,7 @@ fn r2_unc_input_output_temp_matrix_and_locked_source() {
         let job = Job::new_in(&temp).unwrap();
         let owned = job_dir();
         let owned_local = !controlled_temp::is_network_path(&owned).unwrap();
-        let copies = TEST_SOURCE_COPIES.with(|v| v.get());
+        let copies = TEST_SOURCE_COPIES.with(std::cell::Cell::get);
         let result = convert_with_options_inner(
             &e,
             &input,
@@ -629,7 +629,7 @@ fn r2_unc_input_output_temp_matrix_and_locked_source() {
         // 遠端來源一律複製隔離；遠端輸出由 IMB-C 寫入，不需複製也不警告。
         let remote_source = u32::from(matches!(label, "input" | "verbatim-all"));
         assert_eq!(
-            TEST_SOURCE_COPIES.with(|v| v.get()),
+            TEST_SOURCE_COPIES.with(std::cell::Cell::get),
             copies + remote_source,
             "{label}"
         );

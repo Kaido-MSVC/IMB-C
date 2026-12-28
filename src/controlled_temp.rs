@@ -274,7 +274,7 @@ fn after_failure(dir: &File, name: &std::ffi::OsStr) -> io::Result<EntryState> {
 
 fn delete_pending_wait() -> std::time::Duration {
     #[cfg(test)]
-    if let Some(ms) = TEST_PENDING_WAIT_MS.with(|v| v.get()) {
+    if let Some(ms) = TEST_PENDING_WAIT_MS.with(std::cell::Cell::get) {
         return std::time::Duration::from_millis(ms);
     }
     std::time::Duration::from_secs(10)
@@ -408,7 +408,7 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
 
 fn require_ntfs(path: &Path) -> io::Result<()> {
     #[cfg(test)]
-    if TEST_REJECT_FILESYSTEM.with(|v| v.get()) {
+    if TEST_REJECT_FILESYSTEM.with(std::cell::Cell::get) {
         return Err(io::Error::other("fixture filesystem rejected"));
     }
     use std::os::windows::ffi::OsStrExt;
@@ -632,8 +632,7 @@ pub(super) const DEFAULT_ROOT: &str = r"D:\ImageMagick-Temp";
 
 pub(super) fn preferred_root() -> io::Result<PathBuf> {
     let root = std::env::var_os("MAGICK_TEMPORARY_PATH")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(DEFAULT_ROOT));
+        .map_or_else(|| PathBuf::from(DEFAULT_ROOT), PathBuf::from);
     if !root.is_absolute() || !root.is_dir() {
         return Err(io::Error::other(
             "ImageMagick 暫存根目錄不存在或不是絕對路徑；請設定 MAGICK_TEMPORARY_PATH 或建立 D:\\ImageMagick-Temp；不自動改用 C 槽",

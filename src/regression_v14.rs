@@ -341,7 +341,7 @@ fn v14_non_acl_filesystem_source_is_isolated_copy_and_unknown_fails_closed() {
         let out = tempfile::tempdir().unwrap();
         filesystem_safety::TEST_CAPABILITIES
             .with(|v| *v.borrow_mut() = Some((filesystem, flags, remote, true)));
-        let copies = TEST_SOURCE_COPIES.with(|v| v.get());
+        let copies = TEST_SOURCE_COPIES.with(std::cell::Cell::get);
         let (path, verification) = convert_with_options(
             &engine,
             &input,
@@ -352,7 +352,7 @@ fn v14_non_acl_filesystem_source_is_isolated_copy_and_unknown_fails_closed() {
         )
         .unwrap_or_else(|e| panic!("{filesystem}: {e}"));
         assert_eq!(
-            TEST_SOURCE_COPIES.with(|v| v.get()),
+            TEST_SOURCE_COPIES.with(std::cell::Cell::get),
             copies + 1,
             "{filesystem}"
         );
@@ -379,7 +379,7 @@ fn v14_non_acl_filesystem_source_is_isolated_copy_and_unknown_fails_closed() {
     assert_eq!(fs::read_dir(out.path()).unwrap().count(), 0);
     // 本機 NTFS 不複製。
     filesystem_safety::TEST_CAPABILITIES.with(|v| *v.borrow_mut() = None);
-    let copies = TEST_SOURCE_COPIES.with(|v| v.get());
+    let copies = TEST_SOURCE_COPIES.with(std::cell::Cell::get);
     let out = tempfile::tempdir().unwrap();
     convert_with_options(
         &engine,
@@ -390,7 +390,7 @@ fn v14_non_acl_filesystem_source_is_isolated_copy_and_unknown_fails_closed() {
         &AtomicBool::new(false),
     )
     .unwrap();
-    assert_eq!(TEST_SOURCE_COPIES.with(|v| v.get()), copies);
+    assert_eq!(TEST_SOURCE_COPIES.with(std::cell::Cell::get), copies);
     assert_eq!(fs::read(&input).unwrap(), before);
 }
 
@@ -749,7 +749,7 @@ fn rc2_m1_cancellation_during_copy_and_delivery_stays_exact() {
     // 有一般提示（例如暫存根目錄改用本機）時，取消仍必須是精確的「已取消」。
     WARNINGS.with(|w| {
         w.borrow_mut()
-            .push("暫存根目錄改用本機受控暫存（測試提示）".into())
+            .push("暫存根目錄改用本機受控暫存（測試提示）".into());
     });
     assert_eq!(
         job.finish_with_warnings::<()>(Err("已取消".into()))
@@ -953,7 +953,7 @@ fn rc2_h3_real_exfat_and_smb_sources_and_outputs_use_controlled_handles() {
             drop(pinned);
         }
         TEST_ENGINE_INPUTS.with(|v| v.borrow_mut().clear());
-        let copies = TEST_SOURCE_COPIES.with(|v| v.get());
+        let copies = TEST_SOURCE_COPIES.with(std::cell::Cell::get);
         let (png, verification) = convert_with_options(
             &engine,
             &source,
@@ -967,7 +967,11 @@ fn rc2_h3_real_exfat_and_smb_sources_and_outputs_use_controlled_handles() {
             verification.exact && verification.icc,
             "{label}: {verification}"
         );
-        assert_eq!(TEST_SOURCE_COPIES.with(|v| v.get()), copies + 1, "{label}");
+        assert_eq!(
+            TEST_SOURCE_COPIES.with(std::cell::Cell::get),
+            copies + 1,
+            "{label}"
+        );
         assert_eq!(
             png.file_name().unwrap(),
             "來源 影像 (1).png",

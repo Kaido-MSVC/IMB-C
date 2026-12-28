@@ -97,7 +97,7 @@ thread_local! { pub(super) static TEST_PANIC_NEXT: std::cell::Cell<bool> = const
 pub(super) fn output_limit() -> u64 {
     #[cfg(test)]
     {
-        TEST_OUTPUT_LIMIT.with(|n| n.get())
+        TEST_OUTPUT_LIMIT.with(std::cell::Cell::get)
     }
     #[cfg(not(test))]
     {
@@ -114,7 +114,7 @@ thread_local! { pub(super) static TEST_NATIVE_WRITE_LIMIT: std::cell::Cell<u64> 
 pub(super) fn native_write_limit() -> u64 {
     #[cfg(test)]
     {
-        TEST_NATIVE_WRITE_LIMIT.with(|n| n.get())
+        TEST_NATIVE_WRITE_LIMIT.with(std::cell::Cell::get)
     }
     #[cfg(not(test))]
     {
@@ -128,7 +128,7 @@ thread_local! { pub(super) static TEST_SCRATCH_LIMIT: std::cell::Cell<u64> = con
 pub(super) fn scratch_limit() -> u64 {
     #[cfg(test)]
     {
-        TEST_SCRATCH_LIMIT.with(|n| n.get())
+        TEST_SCRATCH_LIMIT.with(std::cell::Cell::get)
     }
     #[cfg(not(test))]
     {

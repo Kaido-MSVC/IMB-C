@@ -229,7 +229,7 @@ impl OutputTemp {
         // 不論結果，Drop 都不再重試：失敗時檔案保留給紀錄回收。
         self.published = true;
         #[cfg(test)]
-        if TEST_FAIL_DISCARD.with(|v| v.get()) {
+        if TEST_FAIL_DISCARD.with(std::cell::Cell::get) {
             return Err(io::Error::other("injected delete failure"));
         }
         super::controlled_temp::delete_handle(&self.file)?;

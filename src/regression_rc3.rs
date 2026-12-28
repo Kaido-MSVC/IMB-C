@@ -133,7 +133,7 @@ fn rc3_process_fixture() {
             local.write_all(&vec![3u8; 4 << 20]).unwrap();
             static CANCEL: AtomicBool = AtomicBool::new(false);
             TEST_COPY_HOOK.with(|h| {
-                *h.borrow_mut() = Some(Box::new(|_| CANCEL.store(true, Ordering::Relaxed)))
+                *h.borrow_mut() = Some(Box::new(|_| CANCEL.store(true, Ordering::Relaxed)));
             });
             destination::TEST_FAIL_DISCARD.with(|v| v.set(true));
             let error = deliver(
@@ -532,7 +532,7 @@ impl Drop for HookReset {
 fn cancel_after_first_chunk() -> HookReset {
     PARTIAL_CANCEL.store(false, Ordering::Relaxed);
     TEST_COPY_HOOK.with(|h| {
-        *h.borrow_mut() = Some(Box::new(|_| PARTIAL_CANCEL.store(true, Ordering::Relaxed)))
+        *h.borrow_mut() = Some(Box::new(|_| PARTIAL_CANCEL.store(true, Ordering::Relaxed)));
     });
     HookReset
 }

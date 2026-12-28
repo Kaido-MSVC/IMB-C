@@ -365,7 +365,7 @@ fn security_live_child_reader_panics_and_unknown_stop_retain_all_scratch() {
         );
         TEST_READER_PANIC.with(|v| v.set(0));
         TEST_TREE_FAILURE.with(|v| v.set(false));
-        assert!(TEST_TREE_CONFIRMED.with(|v| v.get()));
+        assert!(TEST_TREE_CONFIRMED.with(std::cell::Cell::get));
         assert!(started.elapsed() < Duration::from_secs(10));
         let error = result.unwrap_err();
         assert!(
@@ -393,7 +393,7 @@ fn security_live_child_reader_panics_and_unknown_stop_retain_all_scratch() {
                     if e.raw_os_error() == Some(32)
                         && cleanup_start.elapsed() < Duration::from_secs(2) =>
                 {
-                    std::thread::sleep(Duration::from_millis(25))
+                    std::thread::sleep(Duration::from_millis(25));
                 }
                 Err(e) => panic!("已停止測試工作的清理失敗，保留 {}：{e}", root.display()),
             }
@@ -679,7 +679,7 @@ fn security_real_native_cache_uses_owned_preferred_directory() {
         &AtomicBool::new(false),
     )
     .unwrap();
-    let peak = TEST_NATIVE_PEAK.with(|v| v.get());
+    let peak = TEST_NATIVE_PEAK.with(std::cell::Cell::get);
     eprintln!(
         "NATIVE actual_files_peak={peak} owned_root={}",
         root.display()
@@ -963,9 +963,9 @@ fn security_large_image_profile() {
     assert!(verification.icc && verification.color_verified);
     eprintln!(
         "LARGE_NATIVE observed_peak_bytes={}",
-        TEST_NATIVE_PEAK.with(|v| v.get())
+        TEST_NATIVE_PEAK.with(std::cell::Cell::get)
     );
-    let (used, cap) = TEST_LAST_BUDGET.with(|v| v.get());
+    let (used, cap) = TEST_LAST_BUDGET.with(std::cell::Cell::get);
     eprintln!("LARGE_BUDGET cumulative_bytes={used} cap_bytes={cap}");
     assert!(used <= cap);
     assert_eq!(
@@ -982,7 +982,7 @@ fn security_large_image_profile() {
 fn security_source_copy_checks_shared_allowance_before_writing() {
     let job = Job::new().unwrap();
     JOB_BUDGET.with(|b| {
-        *b.borrow_mut() = Some(std::sync::Arc::new(engine_limits::Budget::with_limit(8)))
+        *b.borrow_mut() = Some(std::sync::Arc::new(engine_limits::Budget::with_limit(8)));
     });
     let mut source = job_file().unwrap();
     source.write_all(b"unchanged original").unwrap();

@@ -113,7 +113,7 @@ impl Journal {
     pub fn finish(&mut self, completed: usize, failed: usize, cancelled: usize) -> Summary {
         if let Some(file) = &mut self.file {
             file.limit = self.limit;
-            let result=writeln!(file,"\nCompleted: {completed}; with warnings: {}; warning messages: {}; failed: {failed}; cancelled: {cancelled}; report incomplete: {}",self.summary.files,self.summary.messages,self.summary.error.is_some()).and_then(|_|file.file.sync_all());
+            let result=writeln!(file,"\nCompleted: {completed}; with warnings: {}; warning messages: {}; failed: {failed}; cancelled: {cancelled}; report incomplete: {}",self.summary.files,self.summary.messages,self.summary.error.is_some()).and_then(|()|file.file.sync_all());
             if let Err(e) = result {
                 self.summary
                     .error
