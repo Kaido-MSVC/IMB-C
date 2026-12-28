@@ -169,12 +169,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         c.set_words(words);
         d.set_heading(i18n::text(a.get_language_index(), 52).into());
         let theme = ui_settings::palette_index(a.get_theme_index());
-        b.global::<Palette>().set_color_scheme(theme);
-        h.global::<Palette>().set_color_scheme(theme);
-        j.global::<Palette>().set_color_scheme(theme);
-        w.global::<Palette>().set_color_scheme(theme);
-        c.global::<Palette>().set_color_scheme(theme);
-        d.global::<Palette>().set_color_scheme(theme);
+        b.global::<Palette<'_>>().set_color_scheme(theme);
+        h.global::<Palette<'_>>().set_color_scheme(theme);
+        j.global::<Palette<'_>>().set_color_scheme(theme);
+        w.global::<Palette<'_>>().set_color_scheme(theme);
+        c.global::<Palette<'_>>().set_color_scheme(theme);
+        d.global::<Palette<'_>>().set_color_scheme(theme);
     });
     about.set_third_party_notices(include_str!("../THIRD-PARTY-RUNTIME.txt").into());
 
@@ -251,8 +251,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let a = aw.unwrap();
         let j = jw.unwrap();
         j.set_words(a.get_words());
-        j.global::<Palette>()
-            .set_color_scheme(a.global::<Palette>().get_color_scheme());
+        j.global::<Palette<'_>>()
+            .set_color_scheme(a.global::<Palette<'_>>().get_color_scheme());
         let _ = j.show();
     });
     let jw = jxl.as_weak();
@@ -791,8 +791,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     w.set_words(a.get_words());
                     w.set_status(a.get_batch_summary());
                     w.set_report_path(a.get_warning_report());
-                    w.global::<Palette>()
-                        .set_color_scheme(a.global::<Palette>().get_color_scheme());
+                    w.global::<Palette<'_>>()
+                        .set_color_scheme(a.global::<Palette<'_>>().get_color_scheme());
                     let _ = w.show();
                 }
             });

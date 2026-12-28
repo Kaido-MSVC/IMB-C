@@ -273,8 +273,8 @@ fn localize(app: &AppWindow, settings: &SettingsWindow) {
     app.set_product_title(format!("IMB-C · {}", i18n::text(lang, 0)).into());
     settings.set_runtime_info(runtime_info(lang).into());
     let theme = palette_index(app.get_theme_index());
-    app.global::<Palette>().set_color_scheme(theme);
-    settings.global::<Palette>().set_color_scheme(theme);
+    app.global::<Palette<'_>>().set_color_scheme(theme);
+    settings.global::<Palette<'_>>().set_color_scheme(theme);
 }
 
 pub(crate) fn runtime_info(lang: i32) -> String {

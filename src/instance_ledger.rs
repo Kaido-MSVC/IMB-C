@@ -516,7 +516,7 @@ impl Ledger {
     /// 回傳 `Ok(Err(held))` 表示目前容量不足，其中 `held` 為其他預留總量（0 表示沒有可等待的對象）。
     pub(super) fn try_reserve(
         self: &Arc<Self>,
-        resource: Resource,
+        resource: Resource<'_>,
         bytes: u64,
         capacity: u64,
     ) -> io::Result<Result<Reservation, u64>> {
@@ -559,7 +559,7 @@ impl Ledger {
     pub(super) fn reserve_many(
         self: &Arc<Self>,
         upgrade: Option<&Reservation>,
-        requests: &[(Resource, u64, u64)],
+        requests: &[(Resource<'_>, u64, u64)],
     ) -> io::Result<Result<Vec<Reservation>, (usize, u64)>> {
         if let Some(existing) = upgrade
             && !Arc::ptr_eq(&existing.ledger, self)
@@ -652,7 +652,7 @@ impl Ledger {
     }
     /// 某資源目前所有存活工作的預留總量（測試與診斷用）。
     #[allow(dead_code)]
-    pub(super) fn held_bytes(&self, resource: Resource) -> io::Result<u64> {
+    pub(super) fn held_bytes(&self, resource: Resource<'_>) -> io::Result<u64> {
         let key = resource.key();
         self.with_table(|lines| {
             lines
