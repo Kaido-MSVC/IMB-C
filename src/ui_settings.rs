@@ -61,7 +61,7 @@ pub(crate) fn connect(
     let aw = app.as_weak();
     let sw = settings.as_weak();
     let path = prefs_path.to_owned();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     app.on_preferences_changed(move || {
         let a = aw.unwrap();
         let w = sw.unwrap();
@@ -87,7 +87,7 @@ pub(crate) fn connect(
 
     let aw = app.as_weak();
     let sw = settings.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     settings.on_preferences_changed(move || {
         let a = aw.unwrap();
         let w = sw.unwrap();
@@ -111,7 +111,7 @@ pub(crate) fn connect(
     });
 
     let aw = app.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     settings.on_clear_folders(move || {
         let a = aw.unwrap();
         if a.get_busy() {
@@ -143,7 +143,7 @@ pub(crate) fn connect(
 
     let sw = settings.as_weak();
     let aw = app.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     settings.on_choose_iat(move || {
         let w = sw.unwrap();
         if let Some(path) = w
@@ -167,7 +167,7 @@ pub(crate) fn connect(
     });
     let sw = settings.as_weak();
     let aw = app.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     settings.on_reset_iat(move || {
         stored.borrow_mut().iat_path.clear();
         reset_probe_status(&sw.unwrap());
@@ -175,9 +175,9 @@ pub(crate) fn connect(
     });
 
     let probe = Rc::new(Probe::default());
-    let work = probe.clone();
+    let work = Rc::clone(&probe);
     let sw = settings.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     settings.on_probe_iat(move || {
         let w = sw.unwrap();
         if w.get_iat_probing() || w.get_busy() {
@@ -190,7 +190,7 @@ pub(crate) fn connect(
         w.set_iat_probing(true);
         let path = stored.borrow().iat_path.clone();
         work.cancel.store(false, Ordering::Relaxed);
-        let cancel = work.cancel.clone();
+        let cancel = Arc::clone(&work.cancel);
         let sw = sw.clone();
         let guard = WorkGuard::new();
         *work.worker.borrow_mut() = Some(std::thread::spawn(move || {

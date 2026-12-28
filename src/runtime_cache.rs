@@ -280,11 +280,11 @@ pub(super) fn resolve(engine: &Path) -> io::Result<PathBuf> {
     }
     let (spec, rel) = spec_for(&canonical)?;
     let entry = if let Some(existing) = prepared.iter().find(|p| p.key == spec.key) {
-        existing.clone()
+        Arc::clone(existing)
     } else {
         let root = cache_root()?;
         let created = Arc::new(prepare(&root, &spec)?);
-        prepared.push(created.clone());
+        prepared.push(Arc::clone(&created));
         created
     };
     Ok(entry.root.join(rel.replace('/', "\\")))

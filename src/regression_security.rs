@@ -462,7 +462,7 @@ fn security_shared_directory_retention_survives_last_arc_and_keeps_primary_error
     for fail in [false, true] {
         let job = Job::new().unwrap();
         let root = job_dir();
-        let hold = JOB_STORAGE.with(|v| v.borrow().as_ref().unwrap().clone());
+        let hold = JOB_STORAGE.with(|v| std::sync::Arc::clone(v.borrow().as_ref().unwrap()));
         fs::write(root.join("sentinel"), b"owned").unwrap();
         let result = job.finish_with_warnings(if fail {
             Err("primary conversion failure".into())

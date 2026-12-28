@@ -117,7 +117,7 @@ mod tests {
         let (entered, ready) = std::sync::mpsc::channel();
         let (release, wait) = std::sync::mpsc::channel();
         let processed = Arc::new(AtomicUsize::new(0));
-        let count = processed.clone();
+        let count = std::sync::Arc::clone(&processed);
         let queue = Queue::new(2, move |_: usize| {
             entered.send(()).unwrap();
             wait.recv().unwrap();

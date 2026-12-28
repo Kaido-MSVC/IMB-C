@@ -671,7 +671,7 @@ mod tests {
         assert!(e.contains("逾時"));
         assert!(start.elapsed() < Duration::from_secs(3));
         let c = std::sync::Arc::new(AtomicBool::new(false));
-        let c2 = c.clone();
+        let c2 = std::sync::Arc::clone(&c);
         let t = std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(100));
             c2.store(true, Ordering::Relaxed);
@@ -850,7 +850,7 @@ mod tests {
                 d.path().as_os_str().to_owned(),
             ];
             let cancel = std::sync::Arc::new(AtomicBool::new(false));
-            let c = cancel.clone();
+            let c = std::sync::Arc::clone(&cancel);
             let thread = (mode == "cancel").then(|| {
                 std::thread::spawn(move || {
                     std::thread::sleep(Duration::from_millis(250));

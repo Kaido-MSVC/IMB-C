@@ -220,7 +220,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let files = ui_queue::connect(&app, &prefs);
     let target_profile = Rc::new(RefCell::new(None::<PathBuf>));
     let weak = app.as_weak();
-    let profile = target_profile.clone();
+    let profile = Rc::clone(&target_profile);
     app.on_choose_icc(move || {
         let a = weak.unwrap();
         if let Some(picked) = a
@@ -238,7 +238,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     });
     let weak = app.as_weak();
-    let profile = target_profile.clone();
+    let profile = Rc::clone(&target_profile);
     app.on_clear_icc(move || {
         *profile.borrow_mut() = None;
         weak.unwrap().set_target_icc("".into());
@@ -289,11 +289,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .into(),
         );
     });
-    let c = cancel.clone();
+    let c = Arc::clone(&cancel);
     jxl.on_cancel(move || {
         c.store(true, Ordering::Relaxed);
     });
-    let c = cancel.clone();
+    let c = Arc::clone(&cancel);
     let jw = jxl.as_weak();
     jxl.window().on_close_requested(move || {
         if jw.upgrade().is_some_and(|j| j.get_busy()) {
@@ -303,8 +303,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let jw = jxl.as_weak();
     let aw = app.as_weak();
-    let c = cancel.clone();
-    let slot = worker.clone();
+    let c = Arc::clone(&cancel);
+    let slot = Rc::clone(&worker);
     let sw = settings.as_weak();
     jxl.on_start(move || {
         let j = jw.unwrap();
@@ -345,7 +345,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let jw = jw.clone();
         let aw = aw.clone();
         let sw = sw.clone();
-        let c = c.clone();
+        let c = Arc::clone(&c);
         let work = WorkGuard::new();
         *slot.borrow_mut() = Some(std::thread::spawn(move || {
             let _work = work;
@@ -388,7 +388,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             });
         }));
     });
-    let c = cancel.clone();
+    let c = Arc::clone(&cancel);
     let weak = app.as_weak();
     app.on_cancel(move || {
         c.store(true, Ordering::Relaxed);
@@ -397,12 +397,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let about_weak = about.as_weak();
     let jxl_weak = jxl.as_weak();
     let warnings_weak = warnings_window.as_weak();
-    let close_cancel = cancel.clone();
+    let close_cancel = Arc::clone(&cancel);
     let help_weak = help.as_weak();
     let completion_close = completion.as_weak();
     let settings_close = settings.as_weak();
     let diagnostics_close = diagnostics.as_weak();
-    let closing_probe = settings_probe.clone();
+    let closing_probe = Rc::clone(&settings_probe);
     app.window().on_close_requested(move || {
         UI_CLOSING.store(true, Ordering::SeqCst);
         close_cancel.store(true, Ordering::Relaxed);
@@ -447,14 +447,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let _ = bw.unwrap().show();
     });
     let weak = app.as_weak();
-    let c = cancel.clone();
-    let worker_slot = worker.clone();
+    let c = Arc::clone(&cancel);
+    let worker_slot = Rc::clone(&worker);
     let jxl_weak = jxl.as_weak();
     let warnings_weak = warnings_window.as_weak();
     let completion_weak = completion.as_weak();
     let start_report = report_file;
     let sw = settings.as_weak();
-    let manual_probe = settings_probe.clone();
+    let manual_probe = Rc::clone(&settings_probe);
     app.on_start(move || {
         let a = weak.unwrap();
         if UI_CLOSING.load(Ordering::SeqCst) || a.get_busy() {
@@ -526,7 +526,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let lang = a.get_language_index();
         c.store(false, Ordering::Relaxed);
         let weak = weak.clone();
-        let c = c.clone();
+        let c = Arc::clone(&c);
         let engine = engine.clone();
         if let Some(previous) = worker_slot.borrow_mut().take() {
             let _ = previous.join();
@@ -571,9 +571,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let validation_submitted = AtomicUsize::new(0);
             type Validation = (PathBuf, PathBuf, Vec<String>);
             let validation_queue = external.map(|client| {
-                let journal = warning_journal.clone();
-                let stopped = system_stopped.clone();
-                let cancel = c.clone();
+                let journal = Arc::clone(&warning_journal);
+                let stopped = Arc::clone(&system_stopped);
+                let cancel = Arc::clone(&c);
                 let ui = weak.clone();
                 validation_queue::Queue::new(8, move |(input, output, mut warnings): Validation| {
                     let result = client.compare(&input, &output, &cancel);

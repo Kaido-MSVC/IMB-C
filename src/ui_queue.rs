@@ -25,7 +25,7 @@ pub(crate) fn connect(
     app.set_files(Rc::new(VecModel::default()).into());
 
     let weak = app.as_weak();
-    let list = files.clone();
+    let list = Rc::clone(&files);
     app.on_file_selected(move |index| {
         let app = weak.unwrap();
         let files = list.borrow();
@@ -34,7 +34,7 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let list = files.clone();
+    let list = Rc::clone(&files);
     app.on_remove_file(move || {
         let app = weak.unwrap();
         let mut files = list.borrow_mut();
@@ -50,7 +50,7 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let list = files.clone();
+    let list = Rc::clone(&files);
     app.on_clear_selection(move || {
         let app = weak.unwrap();
         if !app.get_busy() {
@@ -60,8 +60,8 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let list = files.clone();
-    let stored = prefs.clone();
+    let list = Rc::clone(&files);
+    let stored = Rc::clone(prefs);
     app.on_choose_files(move || {
         let app = weak.unwrap();
         let dialog = folder_dialog(&stored.borrow().source_folder)
@@ -80,8 +80,8 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let list = files.clone();
-    let stored = prefs.clone();
+    let list = Rc::clone(&files);
+    let stored = Rc::clone(prefs);
     app.on_import_folder(move || {
         let app = weak.unwrap();
         let dialog = folder_dialog(&stored.borrow().source_folder);
@@ -97,7 +97,7 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let stored = prefs.clone();
+    let stored = Rc::clone(prefs);
     app.on_choose_folder(move || {
         let app = weak.unwrap();
         let dialog = folder_dialog(&stored.borrow().output_folder);
@@ -114,7 +114,7 @@ pub(crate) fn connect(
     });
 
     let weak = app.as_weak();
-    let list = files.clone();
+    let list = Rc::clone(&files);
     let pending = Rc::new(RefCell::new(Vec::new()));
     app.window().on_winit_window_event(move |_, event| {
         if let Some(app) = weak.upgrade() {
@@ -129,8 +129,8 @@ pub(crate) fn connect(
                         let mut paths = pending.borrow_mut();
                         if paths.is_empty() {
                             let weak = weak.clone();
-                            let list = list.clone();
-                            let pending = pending.clone();
+                            let list = Rc::clone(&list);
+                            let pending = Rc::clone(&pending);
                             slint::Timer::single_shot(Duration::ZERO, move || {
                                 let paths = std::mem::take(&mut *pending.borrow_mut());
                                 if let Some(app) = weak.upgrade() {

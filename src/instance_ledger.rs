@@ -426,7 +426,7 @@ impl Ledger {
         ))?;
         self.outstanding.fetch_add(1, Ordering::Relaxed);
         Ok(Entry {
-            ledger: self.clone(),
+            ledger: Arc::clone(self),
             n,
         })
     }
@@ -545,7 +545,7 @@ impl Ledger {
         })
         .map(|r| {
             r.map(|()| Reservation {
-                ledger: self.clone(),
+                ledger: Arc::clone(self),
                 n,
             })
         })
@@ -629,7 +629,7 @@ impl Ledger {
                 .enumerate()
                 .filter(|(index, _)| Some(*index) != target)
                 .map(|(_, n)| Reservation {
-                    ledger: self.clone(),
+                    ledger: Arc::clone(self),
                     n: *n,
                 })
                 .collect()),

@@ -431,7 +431,8 @@ impl Job {
         #[cfg(not(windows))]
         let cwd: Option<tempfile::TempDir> = None;
         JOB_CWD.with(|j| *j.borrow_mut() = Some(cwd.as_ref().unwrap_or(&dir).path().to_owned()));
-        JOB_STORAGE.with(|j| *j.borrow_mut() = Some(cwd.as_ref().unwrap_or(&dir).clone()));
+        JOB_STORAGE
+            .with(|j| *j.borrow_mut() = Some(std::sync::Arc::clone(cwd.as_ref().unwrap_or(&dir))));
         JOB.with(|j| {
             *j.borrow_mut() = Some((
                 dir.path().to_owned(),
