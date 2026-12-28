@@ -176,8 +176,21 @@ fn norm(path: &Path) -> String {
         .replace('/', "\\")
         .to_lowercase()
 }
-fn hex(bytes: &[u8]) -> String {
+pub(super) fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+/// 從目前位置讀到結尾並計算 SHA-256（sha2 0.11 起雜湊器不再實作 `io::Write`，不能用 `io::copy`）。
+fn sha256_reader(reader: &mut impl Read) -> io::Result<[u8; 32]> {
+    let mut hasher = Sha256::new();
+    let mut buffer = vec![0u8; 1 << 16];
+    loop {
+        match reader.read(&mut buffer) {
+            Ok(0) => return Ok(hasher.finalize().into()),
+            Ok(n) => hasher.update(&buffer[..n]),
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
 }
 fn unhex32(text: &str) -> Option<[u8; 32]> {
     if text.len() != 64 {
@@ -303,9 +316,7 @@ fn spec_for(engine: &Path) -> io::Result<(Spec, String)> {
     {
         // 測試建置：以測試程式本身作為 fixture 引擎，同樣走「複製→雜湊→鎖定→驗證」流程。
         let mut file = File::open(engine)?;
-        let mut hasher = Sha256::new();
-        io::copy(&mut file, &mut hasher)?;
-        let hash: [u8; 32] = hasher.finalize().into();
+        let hash = sha256_reader(&mut file)?;
         let name = engine
             .file_name()
             .ok_or_else(|| io::Error::other("fixture 名稱無效"))?
@@ -701,9 +712,7 @@ fn open_existing(
         if !dacl_matches(&file, file_sd)? {
             return Err(Problem::Invalid(format!("{} 權限不符", path.display())));
         }
-        let mut hasher = Sha256::new();
-        io::copy(&mut file, &mut hasher)?;
-        if <[u8; 32]>::from(hasher.finalize()) != entry.hash {
+        if sha256_reader(&mut file)? != entry.hash {
             return Err(Problem::Invalid(format!("{} 內容雜湊不符", path.display())));
         }
         files.insert(norm(&path), path);
@@ -1201,9 +1210,7 @@ fn cleanup(root: &Path, current: &str, file_sd: &Descriptor) {
 pub(super) mod test_support {
     use super::*;
     pub(in super::super) fn sha(path: &Path) -> io::Result<[u8; 32]> {
-        let mut hasher = Sha256::new();
-        io::copy(&mut File::open(path)?, &mut hasher)?;
-        Ok(hasher.finalize().into())
+        sha256_reader(&mut File::open(path)?)
     }
     /// 以指定根目錄、名稱與（可選的指定）雜湊建立／驗證快取。回傳版本目錄與鎖定控制代碼。
     pub(in super::super) fn prepare_at(

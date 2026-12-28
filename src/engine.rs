@@ -2689,7 +2689,7 @@ fn sha256_cancellable(file: &mut File, cancel: &AtomicBool) -> Result<String> {
         hash.update(&buffer[..count]);
     }
     file.seek(SeekFrom::Start(0)).map_err(err)?;
-    Ok(format!("{:x}", hash.finalize()))
+    Ok(runtime_cache::hex(&hash.finalize()))
 }
 
 // JPEG reconstruction is deliberately separate from ordinary pixel conversion.
@@ -2863,6 +2863,35 @@ fn jpeg_reconstruction_inner(
 mod tests {
     use super::*;
     use std::{fs, io::Write};
+
+    /// 雜湊字串會寫進報告並用於比對；升級 sha2 時格式須維持 64 字元小寫十六進位（含前導零）。
+    #[test]
+    fn sha256_text_matches_known_vectors() {
+        let million_a = vec![b'a'; 1_000_000];
+        let vectors: [(&[u8], &str); 4] = [
+            (
+                b"",
+                "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            ),
+            (
+                b"abc",
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            ),
+            (
+                b"imb-c-41",
+                "002a59350753fe5b6f261df7970bfff78c524a05d51c59ec2d8fe2997390606f",
+            ),
+            (
+                &million_a,
+                "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+            ),
+        ];
+        for (content, expected) in vectors {
+            let mut file = tempfile::tempfile().unwrap();
+            file.write_all(content).unwrap();
+            assert_eq!(sha256(&mut file).unwrap(), expected);
+        }
+    }
 
     #[test]
     fn legal_prologue_is_separated_but_diagnostics_are_retained() {

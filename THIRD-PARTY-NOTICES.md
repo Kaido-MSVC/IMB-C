@@ -15,7 +15,7 @@ Zstandard 1.5.7: Copyright Meta Platforms, Inc. and affiliates, BSD-3-Clause sel
 ImageMagick JPEG XL delegate: libjxl 0.12.0, Copyright the JPEG XL Project Authors, BSD-3-Clause; Brotli 1.2.0, Copyright the Brotli Authors, MIT; Highway, Apache-2.0 (full notices retained conservatively).
 Dedicated cjxl/djxl: official libjxl 0.12.0 Windows x64 static release. License set includes libjxl, Brotli, Highway, giflib, libjpeg-turbo, libpng, libwebp, sjpeg, skcms and zlib. Only cjxl.exe and djxl.exe are shipped; both import Windows KERNEL32.dll only.
 Full new native license texts: licenses/v12-native and licenses/jxl-tools (including AUTHORS and PATENTS). Existing lcms/zlib/JPEG/WebP licenses remain in licenses/native.
-Rust SHA-256: sha2 0.10.9, block-buffer 0.10.4, crypto-common 0.1.7, digest 0.10.7, cpufeatures 0.2.17, typenum 1.20.1 (MIT selected); generic-array 0.14.7 (MIT). Full copyright and license texts: licenses/rust/<crate-version>.
+Rust SHA-256: sha2 0.11.3, block-buffer 0.12.3, const-oid 0.10.3, crypto-common 0.2.2, digest 0.11.3, cpufeatures 0.3.2, hybrid-array 0.4.16, typenum 1.20.1 (MIT selected). Full copyright and license texts: licenses/rust/<crate-version>.
 No Microsoft Runtime license change: existing explicit recipient acceptance process still applies before delivery.
 
 
