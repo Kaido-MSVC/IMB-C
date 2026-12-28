@@ -33,7 +33,7 @@ ImageMagick 版權屬 ImageMagick Studio LLC；完整授權及上游告知位於
 NATIVE-DEPENDENCIES-v1.1.json 記錄實際 28 個 PE 檔 SHA-256 與靜態 import 表，不包括 Windows 自有系統 DLL。
 上游完整 SBOM 包含未隨包元件，不能當作本包 DLL 清單。
 
-Slint 1.18.1 及適用 Slint 元件選用 Slint Royalty-free 2.0（不是 GPL 選項）。
+Slint 1.19.1 及適用 Slint 元件選用 Slint Royalty-free 2.0（不是 GPL 選項）。
 它是有條件授權：此桌面程式整合 AboutSlint，且由頂層說明選單進入。
 完整原文保存在 licenses/rust 各 Slint 元件的 LICENSES 目錄；不得移除署名。
 

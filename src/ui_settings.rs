@@ -284,7 +284,7 @@ pub(crate) fn runtime_info(lang: i32) -> String {
         i18n::gui(lang, 43).to_owned()
     };
     format!(
-        "IMB-C v{}\nSlint 1.18.1 · Winit\n{}\nImageMagick 7.1.2-35 · libjxl 0.13.0\nMicrosoft Visual C++ Runtime 14.52.37029.0\n{}\n{state}",
+        "IMB-C v{}\nSlint 1.19.1 · Winit\n{}\nImageMagick 7.1.2-35 · libjxl 0.13.0\nMicrosoft Visual C++ Runtime 14.52.37029.0\n{}\n{state}",
         crate::VERSION,
         i18n::gui(lang, 41),
         i18n::gui(lang, 42),
