@@ -23,7 +23,7 @@ unsafe extern "system" {
 
 /// 路徑所在磁碟區對隔離引擎的保護方式。
 ///
-/// 引擎在每工作獨立的 AppContainer 內執行：未授權的檔案、無 ACL 的卸除式 FAT／exFAT
+/// 引擎在每工作獨立的 `AppContainer` 內執行：未授權的檔案、無 ACL 的卸除式 FAT／exFAT
 /// 磁碟區與 SMB 共用都無法以路徑開啟（2026-11-18 以 G: exFAT 與 `\\localhost\C$` 實測）。
 /// 引擎只透過繼承的唯讀 stdin 控制代碼讀取來源；為了不把指向未受 NTFS ACL 保護
 /// 檔案的控制代碼交給引擎，這類來源先由 IMB-C 複製到本機 NTFS 受控暫存再解碼。

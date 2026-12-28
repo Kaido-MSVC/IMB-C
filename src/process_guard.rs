@@ -211,7 +211,7 @@ impl ProcessGuard {
         Self::with_memory_limit(6usize * 1024 * 1024 * 1024)
     }
     /// 受控 ImageMagick／JXL 引擎專用：只允許引擎本身一個作用中程序（另有
-    /// CHILD_PROCESS_POLICY 在建立時禁止子程序）、未處理例外直接結束不出現對話方塊，
+    /// `CHILD_PROCESS_POLICY` 在建立時禁止子程序）、未處理例外直接結束不出現對話方塊，
     /// 並套用全部 UI 限制（剪貼簿、全域 atom、桌面、系統參數、登出、他程序 USER 控制代碼）。
     pub(super) fn engine(memory: usize) -> io::Result<Self> {
         let guard = Self::create_limited(memory, 0x2000 | 0x200 | 0x8 | 0x400, 1)?;

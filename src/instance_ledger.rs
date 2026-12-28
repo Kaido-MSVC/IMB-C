@@ -223,7 +223,7 @@ fn process_creation(process: *mut c_void) -> io::Result<u64> {
     Ok(created)
 }
 
-/// 使用者專屬狀態目錄。正式版以 Known Folder API 取得 LocalAppData，
+/// 使用者專屬狀態目錄。正式版以 Known Folder API 取得 `LocalAppData`，
 /// 不採用可被改寫的 LOCALAPPDATA 環境變數；測試使用獨立目錄，不碰使用者實際狀態。
 fn state_dir() -> io::Result<PathBuf> {
     #[cfg(test)]

@@ -1,11 +1,11 @@
 //! 僅用於受控引擎：唯讀輸入、管線輸出、移除特權、Low IL、原子 Job 納管。
 //!
 //! v1.4.0-rc.2 起每次引擎呼叫另建獨立 AppContainer（Windows 8+ 正式機制）：
-//! - 檔案存取除了一般 DACL 檢查外，還要通過 AppContainer SID／capability 的第二次檢查，
+//! - 檔案存取除了一般 DACL 檢查外，還要通過 `AppContainer` SID／capability 的第二次檢查，
 //!   因此未明確授權的使用者檔案（讀取亦同）、其他工作的暫存、LocalLow、無 ACL 的
 //!   卸除式 FAT／exFAT 磁碟區與 SMB 共用都會被拒絕（2026-11-18 實測）。
-//! - runtime 目錄只授權自訂 capability 唯讀；暫存只授權該次呼叫的 AppContainer SID。
-//! - profile 在程序恢復前即刪除，不留下 AppContainer 專屬可寫資料夾。
+//! - runtime 目錄只授權自訂 capability 唯讀；暫存只授權該次呼叫的 `AppContainer` SID。
+//! - profile 在程序恢復前即刪除，不留下 `AppContainer` 專屬可寫資料夾。
 use std::{
     ffi::{OsStr, c_void},
     fs::File,
@@ -453,7 +453,7 @@ fn sid_string(sid: Handle) -> io::Result<String> {
 /// 由單元測試核對）。只在 runtime 快取（`runtime_cache`）的檔案與目錄上授權唯讀，
 /// 不授權 ALL APPLICATION PACKAGES，也不修改使用者的 Portable 目錄。
 pub(super) const RUNTIME_CAPABILITY: &str = "S-1-15-3-1024-498898926-2095900455-2891598938-3761174777-234801964-725166658-3646080884-483418499";
-/// AppContainer profile 名稱字首；含建立者 PID，供崩潰後只回收已結束程序的殘留。
+/// `AppContainer` profile 名稱字首；含建立者 PID，供崩潰後只回收已結束程序的殘留。
 const PROFILE_PREFIX: &str = "IMB-C.Engine.";
 
 /// 單次引擎呼叫專屬的 AppContainer。profile 在子程序恢復前刪除；SID 仍用於授權
@@ -546,7 +546,7 @@ impl Drop for Container {
     }
 }
 
-/// 在既有 DACL 合併一筆允許 ACE（GRANT_ACCESS；不移除其他項目）。
+/// 在既有 DACL 合併一筆允許 `ACE（GRANT_ACCESS；不移除其他項目`）。
 fn add_allowed_ace(
     path: &std::path::Path,
     trustee: Handle,
@@ -606,7 +606,7 @@ fn add_allowed_ace(
     }
     Ok(())
 }
-/// 回收崩潰遺留、建立者程序已不存在的 IMB-C AppContainer profile。
+/// 回收崩潰遺留、建立者程序已不存在的 IMB-C `AppContainer` profile。
 /// 建立者仍存在（或 PID 無法判定）一律保留；只刪除本程式命名格式的項目。
 pub(super) fn recover_stale_profiles() -> Vec<String> {
     let mut removed = Vec::new();
@@ -714,7 +714,7 @@ impl Sandbox {
         check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &raw mut original) })?; // QUERY | DUPLICATE | ASSIGN_PRIMARY | ADJUST_DEFAULT
         Self::from_token(unsafe { OwnedHandle::from_raw_handle(original) }, false)
     }
-    /// 本次呼叫的 AppContainer SID（S-1-15-2-…）。
+    /// 本次呼叫的 `AppContainer` SID（S-1-15-2-…）。
     #[cfg(test)]
     pub(super) fn container_sid(&self) -> &str {
         &self.container.sid_text
@@ -789,7 +789,7 @@ impl Sandbox {
         })?;
         Ok(Self { token, container })
     }
-    /// 讓本次 AppContainer 唯讀開啟 IMB-C 為本工作產生、需以路徑傳給引擎的單一檔案
+    /// 讓本次 `AppContainer` 唯讀開啟 IMB-C 為本工作產生、需以路徑傳給引擎的單一檔案
     /// （例如目標 ICC 快照）。只授權此 SID，不開放所在目錄或其他工作。
     pub(super) fn grant_file_read(&self, path: &std::path::Path) -> io::Result<()> {
         add_allowed_ace(path, self.container.sid, 0x80000000, 0) // GENERIC_READ，不繼承
@@ -1135,7 +1135,7 @@ pub(super) fn integrity(process: Handle) -> io::Result<u32> {
     let label = unsafe { &*data.as_ptr().cast::<SidAttributes>() };
     Ok(unsafe { *GetSidSubAuthority(label.sid, 0) })
 }
-/// 子程序 Token 的 AppContainer SID；不是 AppContainer 時回傳錯誤。
+/// 子程序 Token 的 `AppContainer` SID；不是 `AppContainer` 時回傳錯誤。
 pub(super) fn app_container_sid(process: Handle) -> io::Result<String> {
     let mut token = std::ptr::null_mut();
     check(unsafe { OpenProcessToken(process, 8, &raw mut token) })?;
@@ -1284,7 +1284,7 @@ pub(super) mod test_support {
         unsafe { FreeSid(sid) };
         Ok(())
     }
-    /// profile 是否仍存在：直接查詢 AppContainer 登錄對應（Mappings\<SID>），不建立或刪除任何項目。
+    /// profile 是否仍存在：直接查詢 `AppContainer` 登錄對應（Mappings\<SID>），不建立或刪除任何項目。
     pub(in super::super) fn profile_exists(name: &str) -> bool {
         #[link(name = "userenv")]
         unsafe extern "system" {

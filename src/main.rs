@@ -52,7 +52,7 @@ impl Drop for WorkGuard {
 }
 /// 主視窗已要求關閉，但事件迴圈 5 秒內沒有結束時的保險（RC2 第三輪 M3）。
 ///
-/// 實測：外部工具若先對 winit 內部的「Winit Thread Event Target」視窗送 WM_CLOSE，該視窗被銷毀後，
+/// 實測：外部工具若先對 winit 內部的「Winit Thread Event Target」視窗送 `WM_CLOSE，該視窗被銷毀後`，
 /// 視窗計數歸零或 `quit_event_loop` 的結束訊息都無法送達，事件迴圈會在沒有任何可見視窗的情況下持續執行。
 /// 看門狗等待背景工作完成收尾。即使同步 I/O 仍在等待，也不強制中斷寫入或帳本更新。
 fn start_exit_watchdog() {

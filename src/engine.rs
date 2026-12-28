@@ -225,7 +225,7 @@ impl Format {
 }
 
 /// GUI／CLI 以靜態 CRT 建置，不需要應用程式目錄內的任何 DLL：動態 DLL 搜尋只允許 System32，
-/// 排除應用程式目錄、目前目錄與 PATH（原生引擎是另一個程序，由 runtime 快取與 AppContainer 控制）。
+/// 排除應用程式目錄、目前目錄與 PATH（原生引擎是另一個程序，由 runtime 快取與 `AppContainer` 控制）。
 pub fn initialize_dll_search() -> std::io::Result<()> {
     #[link(name = "kernel32")]
     unsafe extern "system" {
@@ -1455,7 +1455,7 @@ fn png_color_chunks(file: &mut File) -> Result<(Option<[u8; 4]>, bool)> {
     }
 }
 
-/// 目的地 `.tmp*` 的擁有權日誌項目（P1-C）。宣告於 OutputTemp 之前，使其較晚 drop：
+/// 目的地 `.tmp*` 的擁有權日誌項目（P1-C）。宣告於 `OutputTemp` 之前，使其較晚 drop：
 /// 檔案先刪除或發布，項目才釋放。崩潰時留下的項目由下次啟動以 File ID 核對後回收。
 /// 檔案系統不提供可靠 File ID（部分 SMB／NAS）時不記錄：只會漏收，不會誤刪。
 struct TempRecord(Option<instance_ledger::Entry>);

@@ -1,5 +1,5 @@
 //! committed-memory 硬限制（Job Object）與跨執行個體並行預算。不是像素快取或 RSS 限制。
-//! 2026-11-13：預算改由 instance_ledger 跨程序登記，同一台電腦上多個 IMB-C 程序
+//! 2026-11-13：預算改由 `instance_ledger` 跨程序登記，同一台電腦上多個 IMB-C 程序
 //! 不再各自以同一份可用 commit 核准工作。公式維持原保守版本（見交接文件）。
 use super::instance_ledger;
 use std::io;

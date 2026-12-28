@@ -125,7 +125,7 @@ fn lowil_sleep_fixture() {
 }
 
 /// 以測試執行檔本身作為隔離引擎的假程式；動作腳本由 stdin（來源控制代碼）提供。
-/// AppContainer 下 PowerShell 會進入 ConstrainedLanguage，無法再當可靠的假引擎。
+/// `AppContainer` 下 PowerShell 會進入 ConstrainedLanguage，無法再當可靠的假引擎。
 pub(super) const ENGINE_FIXTURE: [&str; 4] = [
     "--exact",
     "engine::regression_security::engine_fixture",

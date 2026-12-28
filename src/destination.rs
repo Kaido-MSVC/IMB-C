@@ -104,7 +104,7 @@ impl Destination {
     pub(super) fn free_bytes(&self) -> io::Result<u64> {
         filesystem_safety::free_bytes(&self.dir)
     }
-    /// 在此目錄下相對建立新的 `.tmp*` 暫存（FILE_CREATE，絕不開啟既有檔案）。
+    /// 在此目錄下相對建立新的 `.tmp*` `暫存（FILE_CREATE，絕不開啟既有檔案`）。
     pub(super) fn create_temp(&self) -> io::Result<OutputTemp> {
         for _ in 0..16 {
             let name = format!(".tmp{}", super::instance_ledger::random_id()?);

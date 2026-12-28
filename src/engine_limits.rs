@@ -121,7 +121,7 @@ pub(super) fn native_write_limit() -> u64 {
         NATIVE_WRITE_LIMIT
     }
 }
-/// 單次引擎呼叫整棵暫存樹（引擎在 AppContainer 下唯一可寫的位置）的觀察用量上限。
+/// 單次引擎呼叫整棵暫存樹（引擎在 `AppContainer` 下唯一可寫的位置）的觀察用量上限。
 pub(super) const SCRATCH_LIMIT: u64 = 8 * 1024 * 1024 * 1024;
 #[cfg(test)]
 thread_local! { pub(super) static TEST_SCRATCH_LIMIT: std::cell::Cell<u64> = const { std::cell::Cell::new(SCRATCH_LIMIT) }; }

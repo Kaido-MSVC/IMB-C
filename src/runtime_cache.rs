@@ -1,6 +1,6 @@
 //! 每使用者、依版本與內嵌清單雜湊隔離的本機 NTFS runtime 快取（RC2 H2）。
 //!
-//! 引擎在 AppContainer 內只能讀取明確授權的位置。舊做法直接替 Portable 解壓目錄遞迴加入
+//! 引擎在 `AppContainer` 內只能讀取明確授權的位置。舊做法直接替 Portable 解壓目錄遞迴加入
 //! capability ACE（永久修改使用者資料夾、唯讀目錄無法使用、樹內其他檔案也一併開放）。
 //! 現在改為：
 //! - 只複製內嵌清單（`RUNTIME-MANIFEST-v1.4.json`）中 `ImageMagick/`、`JXL/` 的檔案，
@@ -51,7 +51,7 @@ const REPARSE_ATTRIBUTE: u32 = 0x400;
 const FILE_USER_MASK: u32 = 0x0013_00a9;
 /// 使用者：列舉、周遊、刪除、刪除子項；不含新增檔案或子目錄。
 const DIR_USER_MASK: u32 = 0x0013_00e9;
-/// capability：FILE_GENERIC_READ | FILE_EXECUTE（目錄為列舉與周遊）。
+/// `capability：FILE_GENERIC_READ` | `FILE_EXECUTE（目錄為列舉與周遊`）。
 const CAPABILITY_MASK: u32 = 0x0012_00a9;
 
 #[repr(C)]

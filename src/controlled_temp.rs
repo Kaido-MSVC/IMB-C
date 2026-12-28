@@ -200,7 +200,7 @@ impl ControlledDir {
 
 /// 刪除 `path`（由 `dir` 控制代碼持有）內的所有項目，不跟隨連結。
 /// 項目若已是 delete-pending（其他程序仍持有已刪除檔案的控制代碼），以 NT 狀態碼精確辨識後
-/// 有界等待其消失；其他 AccessDenied 仍照原樣失敗，不放寬權限判斷。
+/// 有界等待其消失；其他 `AccessDenied` 仍照原樣失敗，不放寬權限判斷。
 pub(super) fn remove_children(path: &Path, dir: &File) -> io::Result<()> {
     let mut pending = Vec::new();
     for entry in fs::read_dir(path).map_err(|e| {
@@ -334,7 +334,7 @@ pub(super) enum EntryState {
 }
 
 /// 以父目錄控制代碼相對開啟單一名稱，取得未經 Win32 對應的 NT 狀態。
-/// STATUS_DELETE_PENDING 與真正的存取拒絕在 Win32 都是錯誤 5，只能在這層區分。
+/// `STATUS_DELETE_PENDING` 與真正的存取拒絕在 Win32 都是錯誤 5，只能在這層區分。
 pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<EntryState> {
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "ntdll")]
@@ -929,7 +929,7 @@ pub(super) fn native_size(path: &Path) -> io::Result<u64> {
 }
 
 /// 引擎可寫的整棵暫存樹（HOME／TEMP 與 native cache）的檔案大小總和。
-/// AppContainer 下這是引擎唯一可寫的檔案系統位置，因此輪詢涵蓋全部可寫範圍。
+/// `AppContainer` 下這是引擎唯一可寫的檔案系統位置，因此輪詢涵蓋全部可寫範圍。
 /// 不跟隨重新解析點（只算 0）；硬連結可能重複計數（保守方向）；
 /// 稀疏檔以邏輯大小計（保守方向）。項目數與深度有界，超過即視為異常停止工作。
 pub(super) fn tree_size(path: &Path) -> io::Result<u64> {
