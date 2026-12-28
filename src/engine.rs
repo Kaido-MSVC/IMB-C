@@ -928,7 +928,7 @@ fn run_child(
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
     let (pixels, depth, channels) = JOB_IMAGE.with(std::cell::Cell::get);
     let memory = engine_memory::Lease::acquire(
@@ -1527,8 +1527,8 @@ fn deliver(
         return Err(format!(
             "輸出磁碟空間不足：{} 可用 {} MiB，寫入輸出需要約 {} MiB（含安全餘裕；不是硬配額），未保存輸出",
             display_path(destination.path()),
-            free / 1048576,
-            needed / 1048576
+            free / 1_048_576,
+            needed / 1_048_576
         ));
     }
     let verified = sha256_cancellable(local, cancel)?;
@@ -3392,7 +3392,7 @@ mod tests {
         // IEND chunk
         f.write_all(&0u32.to_be_bytes()).unwrap();
         f.write_all(b"IEND").unwrap();
-        f.write_all(&0xAE426082u32.to_be_bytes()).unwrap();
+        f.write_all(&0xAE42_6082_u32.to_be_bytes()).unwrap();
 
         assert_eq!(
             png_color_chunks(&mut f).unwrap(),

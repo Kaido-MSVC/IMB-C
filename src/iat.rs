@@ -809,7 +809,7 @@ mod tests {
             .unwrap()
             .iter()
             .map(|v| {
-                let h = unsafe { OpenProcess(0x100000, 0, v.as_u64().unwrap() as u32) };
+                let h = unsafe { OpenProcess(0x0010_0000, 0, v.as_u64().unwrap() as u32) };
                 assert!(!h.is_null());
                 let h = unsafe { OwnedHandle::from_raw_handle(h) };
                 assert_eq!(unsafe { WaitForSingleObject(h.as_raw_handle(), 0) }, 258);

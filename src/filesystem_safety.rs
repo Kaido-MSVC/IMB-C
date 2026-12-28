@@ -247,7 +247,7 @@ mod tests {
         let dir = std::fs::OpenOptions::new()
             .access_mode(0x80)
             .share_mode(7)
-            .custom_flags(0x02000000)
+            .custom_flags(0x0200_0000)
             .open(root.path())
             .unwrap();
         assert_eq!(check_output(&dir).unwrap(), Protection::LocalNtfs);

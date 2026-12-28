@@ -14,7 +14,7 @@ fn pin(path: &Path, sharing: u32) -> io::Result<File> {
     let file = OpenOptions::new()
         .access_mode(0xa0) // READ_ATTRIBUTES | TRAVERSE
         .share_mode(sharing)
-        .custom_flags(0x02200000) // BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+        .custom_flags(0x0220_0000) // BACKUP_SEMANTICS | OPEN_REPARSE_POINT
         .open(path)?;
     let meta = file.metadata()?;
     if !meta.is_dir() || meta.file_attributes() & 0x400 != 0 {
@@ -383,14 +383,14 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
     let status = unsafe {
         NtCreateFile(
             &raw mut handle,
-            0x100080,
+            0x0010_0080,
             &raw mut attributes,
             &raw mut iosb,
             std::ptr::null(),
             0,
             7,
             1,
-            0x204020,
+            0x0020_4020,
             std::ptr::null(),
             0,
         )
@@ -400,8 +400,8 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
             unsafe { NtClose(handle) };
             EntryState::Present
         }
-        0xC0000056 => EntryState::DeletePending,
-        0xC0000034 => EntryState::Gone, // OBJECT_NAME_NOT_FOUND
+        0xC000_0056 => EntryState::DeletePending,
+        0xC000_0034 => EntryState::Gone, // OBJECT_NAME_NOT_FOUND
         _ => EntryState::Other(status),
     })
 }
@@ -587,7 +587,7 @@ pub(super) fn create_directory(
     let status = unsafe {
         NtCreateFile(
             &raw mut handle,
-            0x1f00a1, // 原有權限 + READ_CONTROL／WRITE_DAC／WRITE_OWNER，僅供新建目錄的隔離授權
+            0x001f_00a1, // 原有權限 + READ_CONTROL／WRITE_DAC／WRITE_OWNER，僅供新建目錄的隔離授權
             &raw mut attributes,
             &raw mut iosb,
             std::ptr::null(),
@@ -735,8 +735,8 @@ pub(super) fn check_free(path: &Path, needed: u64) -> io::Result<()> {
         return Err(io::Error::other(format!(
             "磁碟空間不足：{} 可用 {} MiB，需要預估 {} MiB（含安全餘裕；不是硬配額）",
             path.display(),
-            free / 1048576,
-            needed / 1048576
+            free / 1_048_576,
+            needed / 1_048_576
         )));
     }
     Ok(())
@@ -900,9 +900,9 @@ fn shortage(path: &Path, free: u64, held: u64, needed: u64) -> io::Error {
     io::Error::other(format!(
         "磁碟空間不足：{} 可用 {} MiB，其他進行中工作（含其他 IMB-C 執行個體）已預留 {} MiB，本工作預估需要 {} MiB 另加 2 GiB 安全餘裕（預留是協調紀錄，不是硬配額）",
         path.display(),
-        free / 1048576,
-        held / 1048576,
-        needed / 1048576
+        free / 1_048_576,
+        held / 1_048_576,
+        needed / 1_048_576
     ))
 }
 
@@ -1090,7 +1090,7 @@ mod tests {
             .write(true)
             .create_new(true)
             .share_mode(7)
-            .custom_flags(0x04000000)
+            .custom_flags(0x0400_0000)
             .open(&path)
             .unwrap();
         let holder = File::options()

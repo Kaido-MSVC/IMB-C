@@ -105,7 +105,7 @@ impl ProcessGuard {
         }
         let mut handles = Vec::new();
         for &pid in ids.ids.iter().take(ids.listed as usize) {
-            let handle = unsafe { OpenProcess(0x101000, 0, pid as u32) };
+            let handle = unsafe { OpenProcess(0x0010_1000, 0, pid as u32) };
             if !handle.is_null() {
                 handles.push(unsafe { OwnedHandle::from_raw_handle(handle) });
             }
@@ -153,7 +153,7 @@ impl ProcessGuard {
         command: &mut std::process::Command,
     ) -> io::Result<std::process::Child> {
         use std::os::windows::process::CommandExt;
-        command.creation_flags(0x08000004); // CREATE_NO_WINDOW | CREATE_SUSPENDED
+        command.creation_flags(0x0800_0004); // CREATE_NO_WINDOW | CREATE_SUSPENDED
         let mut child = command.spawn()?;
         let result = self
             .assign(&child)
@@ -451,7 +451,7 @@ mod tests {
         let guard = ProcessGuard::new().unwrap();
         let mut child = Command::new(shell()).args(["-NoProfile", "-NonInteractive", "-Command",
             "$p=Start-Process -WindowStyle Hidden -PassThru powershell.exe -ArgumentList '-NoProfile -NonInteractive -Command Start-Sleep -Seconds 30'; [Console]::WriteLine($p.Id); [Console]::Out.Flush(); Start-Sleep -Seconds 30"])
-            .creation_flags(0x08000000).stdout(Stdio::piped()).spawn().unwrap();
+            .creation_flags(0x0800_0000).stdout(Stdio::piped()).spawn().unwrap();
         guard.assign(&child).unwrap();
         let mut line = String::new();
         BufReader::new(child.stdout.take().unwrap())
@@ -548,7 +548,7 @@ mod tests {
             .trim()
             .parse()
             .unwrap();
-        let handle = unsafe { OpenProcess(0x00100000, 0, pid) }; // SYNCHRONIZE
+        let handle = unsafe { OpenProcess(0x0010_0000, 0, pid) }; // SYNCHRONIZE
         assert!(!handle.is_null());
         let handle = unsafe { OwnedHandle::from_raw_handle(handle) };
         std::fs::write(dir.path().join("exit"), b"exit").unwrap();
@@ -603,11 +603,15 @@ mod tests {
         assert!(child.wait().unwrap().success());
         let written = guard.write_bytes().unwrap();
         guard.stop_and_wait().unwrap();
-        assert_eq!(piped.len(), 4 * 1048576);
-        assert_eq!(std::fs::metadata(&file).unwrap().len(), 8388608);
+        assert_eq!(piped.len(), 4 * 1_048_576);
+        assert_eq!(std::fs::metadata(&file).unwrap().len(), 8_388_608);
         // 4 MiB 管線 + 8 MiB 檔案 都必須被計入；PowerShell 啟動本身另有少量寫入。
         let native = written.saturating_sub(piped.len() as u64);
-        assert!(native >= 8388608, "written={written} piped={}", piped.len());
-        assert!(written >= 12 * 1048576, "written={written}");
+        assert!(
+            native >= 8_388_608,
+            "written={written} piped={}",
+            piped.len()
+        );
+        assert!(written >= 12 * 1_048_576, "written={written}");
     }
 }

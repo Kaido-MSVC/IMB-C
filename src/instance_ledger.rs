@@ -33,7 +33,7 @@ const TABLE_LOCK: u64 = 1 << 62;
 const LOCKFILE_FAIL_IMMEDIATELY: u32 = 1;
 const LOCKFILE_EXCLUSIVE: u32 = 2;
 const DELETE: u32 = 0x10000;
-const SYNCHRONIZE: u32 = 0x100000;
+const SYNCHRONIZE: u32 = 0x0010_0000;
 const READ_ATTRIBUTES: u32 = 0x80;
 const LIST_DIRECTORY: u32 = 0x1;
 const TRAVERSE: u32 = 0x20;
@@ -868,7 +868,7 @@ fn reap_orphans(pid: u32, created: u64, dirs: &[PathBuf]) -> usize {
         open_process(pid, 0x1000).and_then(|h| process_creation(h.as_raw_handle()).ok());
     let mut killed = 0;
     for child in children {
-        let Some(handle) = open_process(child, 0x1000 | 0x1 | 0x100000) else {
+        let Some(handle) = open_process(child, 0x1000 | 0x1 | 0x0010_0000) else {
             continue;
         };
         let Ok(child_created) = process_creation(handle.as_raw_handle()) else {

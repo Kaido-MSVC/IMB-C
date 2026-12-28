@@ -81,7 +81,7 @@ fn junction(link: &Path, target: &Path) -> std::io::Result<()> {
     let length = 8 + (substitute.len() + 1 + print.len() + 1) * 2;
     assert!(length < 16384);
     let mut data = Vec::new();
-    data.extend(0xa0000003u32.to_le_bytes());
+    data.extend(0xa000_0003_u32.to_le_bytes());
     for v in [
         length as u16,
         0,
@@ -97,9 +97,9 @@ fn junction(link: &Path, target: &Path) -> std::io::Result<()> {
     }
     fs::create_dir(link)?;
     let file = File::options()
-        .access_mode(0x40000000)
+        .access_mode(0x4000_0000)
         .share_mode(7)
-        .custom_flags(0x02200000)
+        .custom_flags(0x0220_0000)
         .open(link)?;
     let mut returned = 0;
     if unsafe {
@@ -163,7 +163,7 @@ fn review_child_fixture() {
             let target = PathBuf::from(lines.next().unwrap());
             match File::create(target) {
                 Ok(mut file) => {
-                    let data = vec![7; 1048576];
+                    let data = vec![7; 1_048_576];
                     for _ in 0..256 {
                         file.write_all(&data).unwrap();
                         file.flush().unwrap();
@@ -386,7 +386,7 @@ fn review_t3_other_job_scratch_is_not_writable() {
     let source = input(&format!("outside-write\n{}\n", target.display()));
     let output = job_file().unwrap();
     let exe = std::env::current_exe().unwrap();
-    engine_limits::TEST_NATIVE_WRITE_LIMIT.with(|v| v.set(4 * 1048576));
+    engine_limits::TEST_NATIVE_WRITE_LIMIT.with(|v| v.set(4 * 1_048_576));
     let result = run(
         &exe,
         &[

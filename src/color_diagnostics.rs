@@ -78,7 +78,7 @@ mod tests {
                 assert!(text.contains(["關閉", "关闭", "disable", "オフ"][language as usize]));
                 assert!(text.contains("PNG") && text.contains("TIFF") && text.contains("JXL"));
             }
-            assert!(localize(language, &precision(0.0018616)).contains("max=0.00186160"));
+            assert!(localize(language, &precision(0.001_861_6)).contains("max=0.00186160"));
         }
         assert_eq!(
             localize(2, "unrelated stderr\ncleanup warning"),

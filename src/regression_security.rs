@@ -182,7 +182,7 @@ fn engine_fixture() {
             "fill" | "fillhome" => {
                 let dir = if op == "fill" { &scratch } else { &home };
                 let mut file = File::create_new(dir.join("bounded.bin")).unwrap();
-                let data = vec![7u8; 1048576];
+                let data = vec![7u8; 1_048_576];
                 for _ in 0..arg.parse::<u32>().unwrap() {
                     file.write_all(&data).unwrap();
                     file.flush().unwrap();
@@ -570,7 +570,7 @@ fn security_child_environment_is_explicit_and_uses_owned_temp() {
     assert!(!explicit.contains_key(std::ffi::OsStr::new("UNRELATED_SECRET")));
     assert!(!explicit.contains_key(std::ffi::OsStr::new("MAGICK_MAP_LIMIT")));
     use std::os::windows::process::CommandExt;
-    let output = command.creation_flags(0x08000000).args(["-NoProfile", "-NonInteractive", "-Command",
+    let output = command.creation_flags(0x0800_0000).args(["-NoProfile", "-NonInteractive", "-Command",
         "$ErrorActionPreference='Stop'; if ($env:UNRELATED_SECRET -or $env:MAGICK_MAP_LIMIT) { throw 'unexpected environment' }; foreach($n in @('TEMP','TMP','TMPDIR','HOME','USERPROFILE','APPDATA','LOCALAPPDATA')) { if([Environment]::GetEnvironmentVariable($n) -ne $env:MAGICK_TEMPORARY_PATH) { throw $n } }; [Console]::Write('whitelist-ok')"])
         .output().unwrap();
     assert!(

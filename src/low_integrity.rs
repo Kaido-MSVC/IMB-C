@@ -50,9 +50,9 @@ pub(super) fn spawn_regular(
         .lock()
         .map_err(|_| io::Error::other("子程序建立鎖定不可用"))?;
     let null = File::open("NUL")?;
-    let input = duplicate(null.as_raw_handle(), 0x80000000)?;
-    let output = duplicate(output.as_raw_handle(), 0x40000000)?;
-    let error = duplicate(error.as_raw_handle(), 0x40000000)?;
+    let input = duplicate(null.as_raw_handle(), 0x8000_0000)?;
+    let output = duplicate(output.as_raw_handle(), 0x4000_0000)?;
+    let error = duplicate(error.as_raw_handle(), 0x4000_0000)?;
     let mut handles = [
         input.as_raw_handle(),
         output.as_raw_handle(),
@@ -82,7 +82,7 @@ pub(super) fn spawn_regular(
             std::ptr::null_mut(),
             std::ptr::null_mut(),
             1,
-            0x08080000,
+            0x0808_0000,
             std::ptr::null_mut(),
             cwd.as_ptr(),
             &raw mut startup,
@@ -494,7 +494,7 @@ impl Container {
                 )
             };
             // 已存在代表名稱碰撞；絕不沿用，以免與其他工作共用 SID。
-            if hr == 0x800700b7u32 as i32 {
+            if hr == 0x8007_00b7_u32 as i32 {
                 continue;
             }
             if hr != 0 {
@@ -618,7 +618,7 @@ pub(super) fn recover_stale_profiles() -> Vec<String> {
     let mut key = std::ptr::null_mut();
     if unsafe {
         RegOpenKeyExW(
-            0x80000001usize as Handle,
+            0x8000_0001_usize as Handle,
             path.as_ptr(),
             0,
             0x20019,
@@ -695,7 +695,7 @@ pub(super) fn recover_stale_profiles() -> Vec<String> {
     removed
 }
 fn process_alive(pid: u32) -> bool {
-    let handle = unsafe { OpenProcess(0x00100000, 0, pid) }; // SYNCHRONIZE
+    let handle = unsafe { OpenProcess(0x0010_0000, 0, pid) }; // SYNCHRONIZE
     if handle.is_null() {
         // 87：PID 不存在。其他錯誤（如拒絕存取）視為仍存在而保留。
         return io::Error::last_os_error().raw_os_error() != Some(87);
@@ -792,7 +792,7 @@ impl Sandbox {
     /// 讓本次 `AppContainer` 唯讀開啟 IMB-C 為本工作產生、需以路徑傳給引擎的單一檔案
     /// （例如目標 ICC 快照）。只授權此 SID，不開放所在目錄或其他工作。
     pub(super) fn grant_file_read(&self, path: &std::path::Path) -> io::Result<()> {
-        add_allowed_ace(path, self.container.sid, 0x80000000, 0) // GENERIC_READ，不繼承
+        add_allowed_ace(path, self.container.sid, 0x8000_0000, 0) // GENERIC_READ，不繼承
     }
     /// 僅對本次新建且仍被原始控制代碼鎖定的空目錄呼叫。
     pub(super) fn grant_directory(&self, dir: &File) -> io::Result<()> {
@@ -820,7 +820,7 @@ impl Sandbox {
         check(unsafe {
             GetSecurityDescriptorSacl(sd.0, &raw mut present, &raw mut sacl, &raw mut defaulted)
         })?;
-        for (mask, description) in [(0x80000004, "DACL"), (0x10, "LABEL")] {
+        for (mask, description) in [(0x8000_0004, "DACL"), (0x10, "LABEL")] {
             let error = unsafe {
                 SetSecurityInfo(
                     dir.as_raw_handle(),
@@ -898,15 +898,15 @@ impl Sandbox {
         let inheritance_lock = SPAWN_LOCK
             .lock()
             .map_err(|_| io::Error::other("子程序啟動鎖異常"))?;
-        let input = duplicate(input.as_raw_handle(), 0x120089)?; // FILE_GENERIC_READ，無寫入／刪除權限
+        let input = duplicate(input.as_raw_handle(), 0x0012_0089)?; // FILE_GENERIC_READ，無寫入／刪除權限
         let (out_read, out_write) = pipe()?;
         #[cfg(test)]
         if TEST_HOLD_PIPE.with(std::cell::Cell::get) {
             TEST_HELD_PIPE.with(|v| *v.borrow_mut() = Some(out_write.try_clone().unwrap()));
         }
         let (err_read, err_write) = pipe()?;
-        let output = duplicate(out_write.as_raw_handle(), 0x40000000)?;
-        let error = duplicate(err_write.as_raw_handle(), 0x40000000)?;
+        let output = duplicate(out_write.as_raw_handle(), 0x4000_0000)?;
+        let error = duplicate(err_write.as_raw_handle(), 0x4000_0000)?;
         let mut handles = [
             input.as_raw_handle(),
             output.as_raw_handle(),
@@ -938,7 +938,7 @@ impl Sandbox {
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
                 1,
-                0x0008040c,
+                0x0008_040c,
                 env.as_mut_ptr().cast(),
                 cwd.as_ref().map_or(std::ptr::null(), std::vec::Vec::as_ptr),
                 &raw mut startup,
@@ -1310,7 +1310,7 @@ pub(super) mod test_support {
         let mut key = std::ptr::null_mut();
         let status = unsafe {
             RegOpenKeyExW(
-                0x80000001usize as Handle,
+                0x8000_0001_usize as Handle,
                 path.as_ptr(),
                 0,
                 0x20019,
