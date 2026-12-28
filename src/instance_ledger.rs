@@ -237,7 +237,10 @@ fn state_dir() -> io::Result<PathBuf> {
 }
 
 /// `%LOCALAPPDATA%\IMB-C`：執行個體紀錄（runtime\）與引擎 runtime 快取（engine-runtime\）的共同上層。
-#[cfg_attr(test, allow(dead_code))]
+#[cfg_attr(
+    test,
+    allow(dead_code, reason = "測試建置改用獨立目錄，部分 bin 不會呼叫")
+)]
 pub(super) fn app_data_dir() -> io::Result<PathBuf> {
     {
         #[repr(C)]
@@ -640,7 +643,7 @@ impl Ledger {
         })
     }
     /// 本執行個體紀錄中某筆預留目前的額度（測試與診斷用）。
-    #[allow(dead_code)]
+    #[allow(dead_code, reason = "測試與診斷用")]
     pub(super) fn reserved_bytes(&self, reservation: &Reservation) -> io::Result<Option<u64>> {
         let id = self.id.clone();
         self.with_table(|lines| {
@@ -651,7 +654,7 @@ impl Ledger {
         })
     }
     /// 某資源目前所有存活工作的預留總量（測試與診斷用）。
-    #[allow(dead_code)]
+    #[allow(dead_code, reason = "測試與診斷用")]
     pub(super) fn held_bytes(&self, resource: Resource<'_>) -> io::Result<u64> {
         let key = resource.key();
         self.with_table(|lines| {

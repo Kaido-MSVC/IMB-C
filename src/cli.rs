@@ -199,7 +199,10 @@ fn parse(args: Vec<OsString>) -> Result<Args, String> {
     })
 }
 
-#[allow(dead_code)] // GUI dispatch; separate console binary always uses CLI.
+#[allow(
+    dead_code,
+    reason = "只有 GUI 用來判斷是否轉入 CLI；獨立主控台程式一律走 CLI"
+)]
 pub fn is_cli_invocation(args: &[OsString]) -> bool {
     args.first()
         .is_some_and(|a| a == "convert" || a == "--help" || a == "--version")
@@ -231,7 +234,7 @@ fn path_hex(path: &std::path::Path) -> String {
         .collect()
 }
 /// Windows subsystem 入口沒有可用串流時，以視窗回報說明或失敗。
-#[allow(dead_code)] // Only GUI binary calls this entry.
+#[allow(dead_code, reason = "只有 GUI 執行檔呼叫此入口")]
 pub fn run_from_gui(args: Vec<OsString>) -> i32 {
     #[link(name = "kernel32")]
     unsafe extern "system" {

@@ -36,7 +36,7 @@ pub(super) fn external_ceiling_mib() -> u64 {
 
 pub(super) struct Lease(
     pub(super) usize,
-    #[allow(dead_code)] instance_ledger::Reservation,
+    #[allow(dead_code, reason = "只為了持有預留額度，隨 Lease 釋放")] instance_ledger::Reservation,
 );
 impl Lease {
     pub(super) fn acquire(

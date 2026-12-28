@@ -97,7 +97,7 @@ impl Destination {
     pub(super) fn path(&self) -> &Path {
         &self.path
     }
-    #[allow(dead_code)] // 診斷與測試使用
+    #[allow(dead_code, reason = "診斷與測試使用")]
     pub(super) fn protection(&self) -> io::Result<Protection> {
         filesystem_safety::check_output(&self.dir)
     }

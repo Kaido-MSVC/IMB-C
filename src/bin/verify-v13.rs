@@ -1,6 +1,6 @@
 // engine.rs is shared with the GUI binary; this tool does not call every helper
 // (e.g. Format::from_index, locate_engine), so dead_code is allowed only here.
-#[allow(dead_code)]
+#[allow(dead_code, reason = "共用模組，此執行檔只用到一部分")]
 #[path = "../engine.rs"]
 mod engine;
 use std::{fs, path::PathBuf, sync::atomic::AtomicBool};

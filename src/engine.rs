@@ -27,7 +27,7 @@ thread_local! {
     static TEST_TREE_FAILURE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static TEST_TREE_CONFIRMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
-#[allow(dead_code)] // GUI localization; standalone verification binaries share this engine.
+#[allow(dead_code, reason = "GUI 在地化使用；驗收工具共用 engine.rs")]
 pub fn localize_color_error(lang: i32, detail: &str) -> String {
     color_diagnostics::localize(lang, detail)
 }
@@ -322,7 +322,7 @@ pub fn reserve_validation_memory(mib: u64, cancel: &AtomicBool) -> Result<Valida
 
 /// 啟動時回收已終止 IMB-C 執行個體的殘留（P1-C）：只處理其擁有權日誌中 File ID 相符、
 /// 未被使用的項目，並終止其建立→納管空窗留下的暫停子程序。沒有需要回報的事項時回傳空集合。
-#[allow(dead_code)] // GUI 使用；驗收工具共用 engine.rs
+#[allow(dead_code, reason = "GUI 使用；驗收工具共用 engine.rs")]
 pub fn recover_stale_temp() -> Vec<String> {
     // 建立 AppContainer 與恢復子程序之間的極短空窗若崩潰，會留下 profile；
     // 只回收建立者程序已結束的 IMB-C.Engine.* 項目。不影響執行中的其他執行個體。
@@ -357,7 +357,7 @@ pub fn recover_stale_temp() -> Vec<String> {
     }
     lines
 }
-#[allow(dead_code)] // GUI 使用；驗收工具共用 engine.rs
+#[allow(dead_code, reason = "GUI 使用；驗收工具共用 engine.rs")]
 pub fn shutdown_instance() {
     instance_ledger::shutdown();
 }
@@ -863,7 +863,10 @@ fn cached_engine(engine: &Path) -> Result<PathBuf> {
     runtime_cache::resolve(engine)
         .map_err(|e| format!("無法準備引擎 runtime 快取，未讀取圖片：{e}"))
 }
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "單一內部入口，參數彼此獨立；包成結構只會多一層轉手"
+)]
 fn run_child(
     engine: &Path,
     args: &[&str],
@@ -2018,7 +2021,7 @@ fn verify_alpha_samples(a: &mut File, b: &mut File, depth: u32, cancel: &AtomicB
     }
 }
 
-#[allow(dead_code)]
+#[allow(dead_code, reason = "驗收工具與測試使用的簡化入口")]
 pub fn convert(
     engine: &Path,
     input: &Path,
@@ -2694,7 +2697,7 @@ fn sha256_cancellable(file: &mut File, cancel: &AtomicBool) -> Result<String> {
 
 // JPEG reconstruction is deliberately separate from ordinary pixel conversion.
 // A source snapshot and a private output file prevent races with destination names.
-#[allow(dead_code)] // Compatibility entry point used by existing verification binaries.
+#[allow(dead_code, reason = "既有驗收工具使用的相容入口")]
 pub fn jpeg_reconstruction(
     tools: &Path,
     input: &Path,
