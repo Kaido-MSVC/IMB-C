@@ -452,7 +452,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let jxl_weak = jxl.as_weak();
     let warnings_weak = warnings_window.as_weak();
     let completion_weak = completion.as_weak();
-    let start_report = report_file.clone();
+    let start_report = report_file;
     let sw = settings.as_weak();
     let manual_probe = settings_probe.clone();
     app.on_start(move || {
@@ -654,28 +654,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 let mut record_here = true;
                                 let mut external_text = String::new();
                                 if let Some(queue) = &validation_queue {
-                                    match queue.submit((
+                                    if let Ok(()) = queue.submit((
                                         input.clone(),
                                         p.clone(),
                                         reported_warnings.clone(),
                                     )) {
-                                        Ok(()) => {
-                                            let queued = validation_submitted
-                                                .fetch_add(1, Ordering::Relaxed)
-                                                + 1;
-                                            let _ = weak.upgrade_in_event_loop(move |a| {
-                                                a.set_validation_queued(
-                                                    a.get_validation_queued().max(queued as i32),
-                                                );
-                                            });
-                                            record_here = false;
-                                            external_text = format!("\n  {}", i18n::v14(lang, 17));
-                                        }
-                                        Err(_) => {
-                                            let text = i18n::v14(lang, 18).to_owned();
-                                            reported_warnings.push(text.clone());
-                                            external_text = format!("\n  {text}");
-                                        }
+                                        let queued = validation_submitted
+                                            .fetch_add(1, Ordering::Relaxed)
+                                            + 1;
+                                        let _ = weak.upgrade_in_event_loop(move |a| {
+                                            a.set_validation_queued(
+                                                a.get_validation_queued().max(queued as i32),
+                                            );
+                                        });
+                                        record_here = false;
+                                        external_text = format!("\n  {}", i18n::v14(lang, 17));
+                                    } else {
+                                        let text = i18n::v14(lang, 18).to_owned();
+                                        reported_warnings.push(text.clone());
+                                        external_text = format!("\n  {text}");
                                     }
                                 }
                                 if record_here

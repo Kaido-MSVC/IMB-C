@@ -205,9 +205,10 @@ pub(super) fn pump(
     }
     let _panic_signal = PanicSignal(failed);
     #[cfg(test)]
-    if TEST_PANIC_NEXT.with(|v| v.replace(false)) {
-        panic!("injected stream reader panic");
-    }
+    assert!(
+        !TEST_PANIC_NEXT.with(|v| v.replace(false)),
+        "injected stream reader panic"
+    );
     let result = (|| {
         let mut written = 0u64;
         let mut buf = [0u8; 65536];
@@ -263,7 +264,7 @@ mod tests {
             )
             .is_err()
         );
-        assert!(out.is_empty());
+        assert_eq!(out, [] as [u8; 0]);
     }
     #[test]
     fn concurrent_reservations_cannot_exceed_job_limit() {

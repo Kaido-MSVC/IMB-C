@@ -361,7 +361,7 @@ impl Client {
                     &self.executable,
                     args,
                     dir,
-                    Duration::from_secs(720),
+                    Duration::from_mins(12),
                     cancel,
                     budget,
                 );

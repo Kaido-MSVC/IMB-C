@@ -279,14 +279,13 @@ pub(super) fn resolve(engine: &Path) -> io::Result<PathBuf> {
         return Ok(path.clone());
     }
     let (spec, rel) = spec_for(&canonical)?;
-    let entry = match prepared.iter().find(|p| p.key == spec.key) {
-        Some(existing) => existing.clone(),
-        None => {
-            let root = cache_root()?;
-            let created = Arc::new(prepare(&root, &spec)?);
-            prepared.push(created.clone());
-            created
-        }
+    let entry = if let Some(existing) = prepared.iter().find(|p| p.key == spec.key) {
+        existing.clone()
+    } else {
+        let root = cache_root()?;
+        let created = Arc::new(prepare(&root, &spec)?);
+        prepared.push(created.clone());
+        created
     };
     Ok(entry.root.join(rel.replace('/', "\\")))
 }

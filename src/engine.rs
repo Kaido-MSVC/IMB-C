@@ -2090,7 +2090,7 @@ fn convert_with_options_inner(
         source
             .read_exact(&mut header)
             .map_err(|e| format!("PSD 檔頭截斷：{e}"))?;
-        if &header[..4] != b"8BPS" || !matches!(&header[4..], [0, 1] | [0, 2]) {
+        if &header[..4] != b"8BPS" || !matches!(&header[4..], [0, 1 | 2]) {
             return Err("僅支援 PSD v1／PSB v2；Photoshop 檔頭無效或版本不支援".into());
         }
         if let Some(compatible) = psd_compatible_source(&mut source, cancel)? {
@@ -3099,7 +3099,9 @@ mod tests {
         let input = job_file().unwrap();
         let output = job_file().unwrap();
         JOB.with(|j| {
-            j.borrow_mut().as_mut().unwrap().1 = Instant::now() - Duration::from_millis(1);
+            j.borrow_mut().as_mut().unwrap().1 = Instant::now()
+                .checked_sub(Duration::from_millis(1))
+                .unwrap();
         });
         let off = AtomicBool::new(false);
         let e = run(Path::new("must-not-launch.exe"), &[], &input, &output, &off).unwrap_err();

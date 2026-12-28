@@ -595,7 +595,7 @@ fn r2_unc_input_output_temp_matrix_and_locked_source() {
         ),
         (
             "temp",
-            local_source.clone(),
+            local_source,
             local.path().to_owned(),
             remote.path().to_owned(),
         ),

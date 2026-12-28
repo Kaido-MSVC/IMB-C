@@ -31,7 +31,27 @@ fn main() {
         engine::Format::Psb,
     ];
     let mut seeds = Vec::new();
-    if !std::env::args().any(|a| a == "--tail") {
+    if std::env::args().any(|a| a == "--tail") {
+        let (p, _) = engine::convert_with_options(
+            &engine,
+            &f.join("v13-hidden.png"),
+            &out,
+            engine::Format::Jpeg,
+            &opt,
+            &c,
+        )
+        .unwrap();
+        let (j, _) = engine::convert_with_options(
+            &engine,
+            &f.join("v13-hidden.png"),
+            &out,
+            engine::Format::Jxl,
+            &opt,
+            &c,
+        )
+        .unwrap();
+        seeds = vec![p.clone(), p.clone(), p.clone(), p.clone(), p.clone(), p, j];
+    } else {
         for format in formats {
             let result = engine::convert_with_options(
                 &engine,
@@ -102,26 +122,6 @@ fn main() {
             );
             assert_eq!(before, fs::read_dir(&out).unwrap().count());
         }
-    } else {
-        let (p, _) = engine::convert_with_options(
-            &engine,
-            &f.join("v13-hidden.png"),
-            &out,
-            engine::Format::Jpeg,
-            &opt,
-            &c,
-        )
-        .unwrap();
-        let (j, _) = engine::convert_with_options(
-            &engine,
-            &f.join("v13-hidden.png"),
-            &out,
-            engine::Format::Jxl,
-            &opt,
-            &c,
-        )
-        .unwrap();
-        seeds = vec![p.clone(), p.clone(), p.clone(), p.clone(), p.clone(), p, j];
     }
     // Quality changes must alter actual encoded output. Both remain classified as lossy.
     let a = engine::Options {
@@ -158,7 +158,7 @@ fn main() {
     fs::copy(profile, &target).unwrap();
     let color = engine::Options {
         target_icc: Some(target.clone()),
-        ..opt.clone()
+        ..opt
     };
     let (_, v) = engine::convert_with_options(
         &engine,

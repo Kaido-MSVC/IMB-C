@@ -805,7 +805,7 @@ fn recover_entry(kind: Kind, volume: u64, id: [u8; 16], path: &Path) -> io::Resu
     let opened = File::options()
         .access_mode(access)
         // 目錄只共享 READ（同 ControlledDir）；檔案完全不共享：仍被其他程序開啟就失敗並保留。
-        .share_mode(if kind == Kind::Dir { 1 } else { 0 })
+        .share_mode(u32::from(kind == Kind::Dir))
         .custom_flags(BACKUP_SEMANTICS_OPEN_REPARSE)
         .open(path);
     let handle = match opened {

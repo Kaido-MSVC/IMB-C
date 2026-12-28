@@ -31,7 +31,7 @@ fn lowil_child_fixture() {
         4096
     );
     let font = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("Fonts/segoeui.ttf");
-    assert!(!fs::read(font).unwrap().is_empty());
+    assert_ne!(fs::read(font).unwrap(), [] as [u8; 0]);
     let mut text = String::new();
     std::io::stdin().read_to_string(&mut text).unwrap();
     let mut paths = text.lines();
@@ -416,15 +416,11 @@ fn security_reader_panics_never_bypass_unknown_tree_retention() {
         let joined = std::cell::Cell::new(0);
         let error = std::thread::scope(|scope| {
             let out = scope.spawn(move || {
-                if which & 1 != 0 {
-                    panic!("stdout fixture");
-                }
+                assert!(which & 1 == 0, "stdout fixture");
                 Ok(())
             });
             let stderr = scope.spawn(move || {
-                if which & 2 != 0 {
-                    panic!("stderr fixture");
-                }
+                assert!(which & 2 == 0, "stderr fixture");
                 Ok(())
             });
             finish_child_io(

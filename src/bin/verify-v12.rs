@@ -169,7 +169,7 @@ fn main() {
     file.seek(SeekFrom::Start(0)).unwrap();
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).unwrap();
-    assert!(!hash.is_empty());
+    assert_ne!(hash, "");
     println!(
         "PASS: {count} changed conversion pairs; RGBA (including hidden RGB), RGB and grayscale lossless checks; JPEG SHA-256 round trip, strict reconstruction rejection, mismatch, corrupt input, multipage TIFF, PSD, animation, naming and cancellation."
     );

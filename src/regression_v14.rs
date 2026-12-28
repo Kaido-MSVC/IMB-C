@@ -859,7 +859,7 @@ fn rc2_h3_engine_inputs_are_controlled_copies_never_destination() {
             };
             assert!(published.is_file());
             let inputs = TEST_ENGINE_INPUTS.with(|v| std::mem::take(&mut *v.borrow_mut()));
-            assert!(!inputs.is_empty());
+            assert_ne!(inputs, [] as [std::path::PathBuf; 0]);
             let destination = lower(&out.path().canonicalize().unwrap());
             for path in &inputs {
                 let path = lower(path);
@@ -913,7 +913,7 @@ fn rc2_h3_real_exfat_and_smb_sources_and_outputs_use_controlled_handles() {
             roots.push((label, PathBuf::from(root)));
         }
     }
-    assert!(!roots.is_empty());
+    assert_ne!(roots, [] as [(&str, std::path::PathBuf); 0]);
     for (label, root) in roots {
         let media = tempfile::Builder::new()
             .prefix("imb-c-rc2-media-")
