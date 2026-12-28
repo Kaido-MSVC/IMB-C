@@ -442,7 +442,10 @@ fn sid_string(sid: Handle) -> io::Result<String> {
     check(unsafe { ConvertSidToStringSidW(sid, &raw mut text) })?;
     let owner = Local(text.cast());
     let value = unsafe {
-        let len = (0..).take_while(|&i| *text.add(i) != 0).count();
+        let mut len = 0;
+        while *text.add(len) != 0 {
+            len += 1;
+        }
         String::from_utf16_lossy(std::slice::from_raw_parts(text, len))
     };
     drop(owner);

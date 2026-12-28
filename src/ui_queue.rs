@@ -72,7 +72,7 @@ pub(crate) fn connect(
             .flatten()
         {
             if let Some(parent) = paths.first().and_then(|p| p.parent()) {
-                stored.borrow_mut().source_folder = parent.to_owned();
+                parent.clone_into(&mut stored.borrow_mut().source_folder);
                 app.invoke_preferences_changed();
             }
             import(&app, &list, paths);
@@ -90,7 +90,7 @@ pub(crate) fn connect(
             .with_winit_window(|parent| dialog.set_parent(parent).pick_folder())
             .flatten()
         {
-            stored.borrow_mut().source_folder = folder.clone();
+            stored.borrow_mut().source_folder.clone_from(&folder);
             app.invoke_preferences_changed();
             import(&app, &list, vec![folder]);
         }

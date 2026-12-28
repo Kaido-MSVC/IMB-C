@@ -129,11 +129,8 @@ pub(super) fn profile(pixels: u64, depth: u64, channels: u64, args: &[&str]) -> 
             }
         }
         ("jxl:-", _, true) => 8192,
-        ("webp:-", _, true) => 4096,
-        (_, "avif:-", true) => 4096,
-        (_, "jxl:-", true) => 4096,
-        (_, "webp:-", true) => 3072,
-        ("avif:-" | "jxl:-", _, false) => 3072,
+        ("webp:-", _, true) | (_, "avif:-" | "jxl:-", true) => 4096,
+        (_, "webp:-", true) | ("avif:-" | "jxl:-", _, false) => 3072,
         _ => 2048,
     }
 }

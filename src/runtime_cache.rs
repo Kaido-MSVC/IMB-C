@@ -16,6 +16,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     ffi::c_void,
+    fmt::Write as _,
     fs::{self, File, OpenOptions},
     io::{self, Read, Write},
     os::windows::{
@@ -435,7 +436,10 @@ fn user_sid() -> io::Result<String> {
     }
     let owner = Local(text.cast());
     let value = unsafe {
-        let len = (0..).take_while(|&i| *text.add(i) != 0).count();
+        let mut len = 0;
+        while *text.add(len) != 0 {
+            len += 1;
+        }
         String::from_utf16_lossy(std::slice::from_raw_parts(text, len))
     };
     drop(owner);
@@ -640,7 +644,7 @@ fn prepare(root: &Path, spec: &Spec) -> io::Result<Prepared> {
             }
             Err(Problem::Missing) => build(&root, &root_handle, spec, &file_sd, &dir_sd)?,
             Err(Problem::Invalid(reason)) => {
-                last = reason.clone();
+                last.clone_from(&reason);
                 discard(&root, &root_handle, &spec.key, &file_sd).map_err(|e| {
                     io::Error::other(format!(
                         "runtime 快取 {} 驗證失敗（{reason}），且無法安全移除：{e}",
@@ -985,13 +989,14 @@ impl Registry {
                     .collect::<Vec<_>>()
                     .join(",")
             };
-            text.push_str(&format!(
-                "IMBCOWN2 {} {:x} {} {} {rels}\n",
+            let _ = writeln!(
+                text,
+                "IMBCOWN2 {} {:x} {} {} {rels}",
                 r.kind,
                 r.volume,
                 hex(&r.id),
                 hex(r.name.as_bytes())
-            ));
+            );
         }
         self.file.set_len(0)?;
         self.file.seek(io::SeekFrom::Start(0))?;
@@ -1353,7 +1358,10 @@ pub(super) mod test_support {
         );
         let owner = Local(text.cast());
         let value = unsafe {
-            let len = (0..).take_while(|&i| *text.add(i) != 0).count();
+            let mut len = 0;
+            while *text.add(len) != 0 {
+                len += 1;
+            }
             String::from_utf16_lossy(std::slice::from_raw_parts(text, len))
         };
         drop(owner);

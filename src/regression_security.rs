@@ -15,9 +15,8 @@ fn security_lowil_rejected_launch_stops_suspended_process() {
     low_integrity::TEST_REJECT_BEFORE_RESUME.with(|v| v.set(true));
     let result = sandbox.spawn(&command, &input, guard.handle());
     low_integrity::TEST_REJECT_BEFORE_RESUME.with(|v| v.set(false));
-    let error = match result {
-        Ok(_) => panic!("拒絕的程序不應恢復"),
-        Err(e) => e,
+    let Err(error) = result else {
+        panic!("拒絕的程序不應恢復");
     };
     assert!(error.to_string().contains("Low IL 驗證失敗"), "{error}");
     guard.stop_and_wait().unwrap();

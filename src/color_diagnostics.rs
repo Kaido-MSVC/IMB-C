@@ -36,7 +36,7 @@ pub fn localize(lang: i32, detail: &str) -> String {
         return detail.into();
     };
     // Job cleanup may append diagnostics after the message; never swallow those.
-    result + body.strip_prefix(original).unwrap_or(body)
+    format!("{result}{}", body.strip_prefix(original).unwrap_or(body))
 }
 fn message(lang: i32, jxl: bool, precision: bool) -> &'static str {
     let lang = lang.clamp(0, 3) as usize;
@@ -84,7 +84,10 @@ mod tests {
             localize(2, "unrelated stderr\ncleanup warning"),
             "unrelated stderr\ncleanup warning"
         );
-        let with_cleanup = profile(b"GRAY", true) + "；cleanup warning remains visible";
+        let with_cleanup = format!(
+            "{}；cleanup warning remains visible",
+            profile(b"GRAY", true)
+        );
         assert!(localize(2, &with_cleanup).ends_with("；cleanup warning remains visible"));
     }
 }

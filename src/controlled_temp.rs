@@ -59,7 +59,7 @@ pub(super) fn delete_handle(file: &File) -> io::Result<()> {
 pub(super) struct ControlledDir {
     path: PathBuf,
     own: Option<File>,
-    _ancestors: Vec<File>,
+    ancestors: Vec<File>,
     retained: AtomicBool,
     // 根層級目錄的擁有權日誌項目；確認清理後才釋放，保留時留給崩潰回收。
     entry: Option<super::instance_ledger::Entry>,
@@ -74,7 +74,7 @@ impl ControlledDir {
     }
     pub(super) fn child(&self, prefix: &str) -> io::Result<Self> {
         let mut ancestors = self
-            ._ancestors
+            .ancestors
             .iter()
             .map(File::try_clone)
             .collect::<io::Result<Vec<_>>>()?;
@@ -131,7 +131,7 @@ impl ControlledDir {
                 relaxed.push(pin(&path, 3)?);
             }
         }
-        owned._ancestors = relaxed;
+        owned.ancestors = relaxed;
         Ok(owned)
     }
     fn with_pins(
@@ -151,7 +151,7 @@ impl ControlledDir {
         Ok(Self {
             path,
             own: Some(own),
-            _ancestors: ancestors,
+            ancestors,
             retained: AtomicBool::new(false),
             entry: None,
         })

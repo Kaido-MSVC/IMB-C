@@ -13,6 +13,7 @@ use super::controlled_temp;
 use std::{
     collections::HashMap,
     ffi::{OsString, c_void},
+    fmt::Write as _,
     fs::{self, File},
     io::{self, Read, Seek, SeekFrom, Write},
     os::windows::{
@@ -507,7 +508,7 @@ impl Ledger {
         let result = f(&mut lines);
         let mut out = String::new();
         for l in &lines {
-            out.push_str(&format!("{} {} {} {}\n", l.instance, l.n, l.key, l.bytes));
+            let _ = writeln!(out, "{} {} {} {}", l.instance, l.n, l.key, l.bytes);
         }
         (&file).seek(SeekFrom::Start(0))?;
         file.set_len(0)?;
@@ -678,14 +679,13 @@ impl Ledger {
             if id == self.id || !valid_instance_id(id) {
                 continue;
             }
-            let file = match File::options()
+            let Ok(file) = File::options()
                 .access_mode(GENERIC_READ | DELETE)
                 .share_mode(7)
                 .custom_flags(0x0020_0000) // OPEN_REPARSE_POINT：不跟隨被替換的連結
                 .open(item.path())
-            {
-                Ok(file) => file,
-                Err(_) => continue,
+            else {
+                continue;
             };
             if file.metadata()?.file_attributes() & 0x400 != 0 {
                 continue;

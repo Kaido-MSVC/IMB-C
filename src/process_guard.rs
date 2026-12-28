@@ -353,12 +353,13 @@ fn spawn_failure(primary: io::Error, wait: io::Result<()>, tree: io::Result<()>)
             Some(&self.primary)
         }
     }
+    use std::fmt::Write as _;
     let mut details = String::new();
     if let Err(e) = wait {
-        details.push_str(&format!("；等待子程序失敗：{e}"));
+        let _ = write!(details, "；等待子程序失敗：{e}");
     }
     if let Err(e) = tree {
-        details.push_str(&format!("；無法確認程序樹停止：{e}"));
+        let _ = write!(details, "；無法確認程序樹停止：{e}");
     }
     io::Error::new(primary.kind(), Failure { primary, details })
 }
