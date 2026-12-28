@@ -357,7 +357,9 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
     let mut wide: Vec<u16> = name.encode_wide().collect();
     if wide.is_empty()
         || wide.len() > 255
-        || wide.iter().any(|c| *c == b'\\' as u16 || *c == b'/' as u16)
+        || wide
+            .iter()
+            .any(|c| *c == u16::from(b'\\') || *c == u16::from(b'/'))
     {
         return Err(io::Error::other("清理項目名稱無效"));
     }

@@ -893,11 +893,11 @@ fn security_large_image_profile() {
     source.read_exact(&mut header).unwrap();
     assert_eq!(&header[..8], b"\x89PNG\r\n\x1a\n");
     assert_eq!(
-        u32::from_be_bytes(header[16..20].try_into().unwrap()) as u64,
+        u64::from(u32::from_be_bytes(header[16..20].try_into().unwrap())),
         side
     );
     assert_eq!(
-        u32::from_be_bytes(header[20..24].try_into().unwrap()) as u64,
+        u64::from(u32::from_be_bytes(header[20..24].try_into().unwrap())),
         side
     );
     eprintln!("LARGE_SOURCE side={side} sha256={source_hash}");

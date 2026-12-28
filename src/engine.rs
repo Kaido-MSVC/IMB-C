@@ -1969,13 +1969,13 @@ fn sample_error(
         {
             let (x, y) = if depth == 32 {
                 (
-                    f32::from_le_bytes(x.try_into().unwrap()) as f64,
-                    f32::from_le_bytes(y.try_into().unwrap()) as f64,
+                    f64::from(f32::from_le_bytes(x.try_into().unwrap())),
+                    f64::from(f32::from_le_bytes(y.try_into().unwrap())),
                 )
             } else {
                 (
-                    u16::from_le_bytes(x.try_into().unwrap()) as f64 / 65535.,
-                    u16::from_le_bytes(y.try_into().unwrap()) as f64 / 65535.,
+                    f64::from(u16::from_le_bytes(x.try_into().unwrap())) / 65535.,
+                    f64::from(u16::from_le_bytes(y.try_into().unwrap())) / 65535.,
                 )
             };
             if !x.is_finite() || !y.is_finite() {
@@ -3503,7 +3503,7 @@ mod tests {
                                 .try_into()
                                 .unwrap(),
                         );
-                        error += from.abs_diff(to) as u64;
+                        error += u64::from(from.abs_diff(to));
                     }
                 }
             }
