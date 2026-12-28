@@ -4,6 +4,7 @@
 #[path = "../engine.rs"]
 mod engine;
 use std::{fs, path::PathBuf, sync::atomic::AtomicBool};
+#[expect(clippy::many_single_char_names, reason = "驗收腳本的區域短名")]
 fn main() {
     let root = PathBuf::from(std::env::args_os().nth(1).expect("project root"))
         .canonicalize()

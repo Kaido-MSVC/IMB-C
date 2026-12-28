@@ -372,6 +372,7 @@ impl Client {
             },
         )
     }
+    #[expect(clippy::unused_self, reason = "與 compare 維持相同的方法介面")]
     fn compare_using(
         &self,
         original: &Path,

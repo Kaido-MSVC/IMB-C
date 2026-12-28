@@ -243,6 +243,13 @@ fn production_key() -> String {
 }
 
 /// 快取根目錄：`%LOCALAPPDATA%\IMB-C\engine-runtime`（測試改用系統暫存下的獨立目錄）。
+#[cfg_attr(
+    test,
+    expect(
+        clippy::unnecessary_wraps,
+        reason = "只有測試建置必定成功；正式版會查詢 Known Folder"
+    )
+)]
 pub(super) fn cache_root() -> io::Result<PathBuf> {
     #[cfg(test)]
     {
@@ -1245,7 +1252,12 @@ pub(super) mod test_support {
                 entries,
             },
         )?;
-        Ok((prepared.root.clone(), prepared._pins))
+        #[expect(
+            clippy::used_underscore_binding,
+            reason = "欄位只為持有 handle；測試接手以維持釘選"
+        )]
+        let pins = prepared._pins;
+        Ok((prepared.root, pins))
     }
     /// 以正式內嵌清單從 `base`（Portable 目錄）建立快取到 `root`，並註冊給 `resolve` 使用。
     pub(in super::super) fn prepare_production(base: &Path, root: &Path) -> io::Result<PathBuf> {

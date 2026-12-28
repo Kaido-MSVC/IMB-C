@@ -1651,6 +1651,10 @@ impl Default for Options {
     }
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "各欄位是獨立的驗證結果，直接輸出到報告"
+)]
 #[derive(Debug)]
 pub struct Verification {
     pub lossless_requested: bool,
@@ -1932,6 +1936,10 @@ fn extracted(
     Ok(output)
 }
 
+#[expect(
+    clippy::many_single_char_names,
+    reason = "a、b 為比對的兩個檔案，其餘為取樣值的慣用短名"
+)]
 fn sample_error(
     a: &mut File,
     b: &mut File,
@@ -1990,7 +1998,12 @@ fn sample_error(
             sum += d * d;
         }
     }
-    Ok((exact, maximum, (sum / expected.max(1) as f64).sqrt()))
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "只用於顯示的均方根誤差；取樣數遠小於 2^53"
+    )]
+    let samples = expected.max(1) as f64;
+    Ok((exact, maximum, (sum / samples).sqrt()))
 }
 
 fn verify_alpha_samples(a: &mut File, b: &mut File, depth: u32, cancel: &AtomicBool) -> Result<()> {
@@ -3431,6 +3444,11 @@ mod tests {
     }
     #[test]
     #[ignore = "Requires v1.3 runtime; set IMBC_TEST_ENGINE"]
+    #[expect(
+        clippy::many_single_char_names,
+        clippy::cast_precision_loss,
+        reason = "座標與色版的慣用短名；小型測試圖的平均誤差只需概略值"
+    )]
     fn jpeg_exif_orientations_to_avif() {
         let engine = PathBuf::from(std::env::var_os("IMBC_TEST_ENGINE").unwrap());
         let dir = tempfile::tempdir().unwrap();

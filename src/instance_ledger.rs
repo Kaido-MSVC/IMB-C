@@ -226,6 +226,13 @@ fn process_creation(process: *mut c_void) -> io::Result<u64> {
 
 /// 使用者專屬狀態目錄。正式版以 Known Folder API 取得 `LocalAppData`，
 /// 不採用可被改寫的 LOCALAPPDATA 環境變數；測試使用獨立目錄，不碰使用者實際狀態。
+#[cfg_attr(
+    test,
+    expect(
+        clippy::unnecessary_wraps,
+        reason = "只有測試建置必定成功；正式版會查詢 Known Folder"
+    )
+)]
 fn state_dir() -> io::Result<PathBuf> {
     #[cfg(test)]
     {
@@ -518,6 +525,10 @@ impl Ledger {
 
     /// 在同一把跨程序鎖內：加總所有存活執行個體同類預留，`held + bytes <= capacity` 才登記。
     /// 回傳 `Ok(Err(held))` 表示目前容量不足，其中 `held` 為其他預留總量（0 表示沒有可等待的對象）。
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "Resource 只含借用，傳值讓呼叫端可直接寫常值"
+    )]
     pub(super) fn try_reserve(
         self: &Arc<Self>,
         resource: Resource<'_>,
@@ -656,6 +667,10 @@ impl Ledger {
     }
     /// 某資源目前所有存活工作的預留總量（測試與診斷用）。
     #[allow(dead_code, reason = "測試與診斷用")]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "Resource 只含借用，傳值讓呼叫端可直接寫常值"
+    )]
     pub(super) fn held_bytes(&self, resource: Resource<'_>) -> io::Result<u64> {
         let key = resource.key();
         self.with_table(|lines| {
@@ -1060,6 +1075,7 @@ mod tests {
     }
 
     #[test]
+    #[expect(clippy::similar_names, reason = "owned 與 owner 是測試情境的用語")]
     fn iat_temp_recovery_requires_dead_owner_and_recorded_identity() {
         let (state, survivor) = isolated();
         let root = tempfile::tempdir_in(controlled_temp::preferred_root().unwrap()).unwrap();

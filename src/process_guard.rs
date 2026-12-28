@@ -76,6 +76,10 @@ impl ProcessGuard {
     }
     #[cfg(test)]
     pub(super) fn process_handles(&self) -> io::Result<Vec<OwnedHandle>> {
+        #[expect(
+            clippy::struct_field_names,
+            reason = "欄位對應 Win32 JOBOBJECT_BASIC_PROCESS_ID_LIST"
+        )]
         #[repr(C)]
         struct Ids {
             assigned: u32,

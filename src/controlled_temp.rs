@@ -988,6 +988,10 @@ pub(super) fn tree_size(path: &Path) -> io::Result<u64> {
     Ok(size)
 }
 
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "列舉項目用完即丟，由此函式負責釋放"
+)]
 fn native_entry_size(entry: fs::DirEntry) -> io::Result<u64> {
     let path = entry.path();
     // Windows 的 DirEntry.metadata 使用同一次列舉的 no-follow 快照，

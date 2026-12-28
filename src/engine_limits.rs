@@ -187,6 +187,13 @@ impl Drop for Budget {
     }
 }
 
+#[cfg_attr(
+    test,
+    expect(
+        clippy::panic_in_result_fn,
+        reason = "測試注入的 panic，用來驗證控制端會收到通知"
+    )
+)]
 pub(super) fn pump(
     mut input: impl Read,
     mut output: impl Write,

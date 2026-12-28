@@ -60,6 +60,10 @@ fn low_dir(sandbox: &low_integrity::Sandbox, prefix: &str) -> controlled_temp::C
 }
 
 // 僅建立測試自己的 mount-point reparse point，不經命令殼層或修改全域設定。
+#[expect(
+    clippy::panic_in_result_fn,
+    reason = "測試輔助函式，前提不符直接讓測試失敗"
+)]
 fn junction(link: &Path, target: &Path) -> std::io::Result<()> {
     use std::os::windows::{fs::OpenOptionsExt, io::AsRawHandle};
     #[link(name = "kernel32")]

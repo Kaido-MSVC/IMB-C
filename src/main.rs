@@ -79,6 +79,10 @@ fn start_exit_watchdog() {
     });
 }
 
+#[expect(
+    clippy::many_single_char_names,
+    reason = "各視窗的短名，只在佈景回呼中使用"
+)]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     engine::initialize_dll_search()?;
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -713,6 +717,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let _ = weak.upgrade_in_event_loop(move |a| {
                             a.set_log(append_log(&a.get_log(), &line).into());
                             a.set_completed_count(a.get_completed_count().max(finished as i32));
+                            #[expect(clippy::cast_precision_loss, reason = "進度條比例，只供顯示")]
                             a.set_progress(
                                 a.get_progress()
                                     .max(finished as f32 / total.max(1) as f32)
@@ -774,6 +779,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 a.set_warning_report_error(warning_summary.error.unwrap_or_default().into());
                 a.set_cancelled(cancellations as i32);
                 a.set_completed_count(count as i32);
+                #[expect(clippy::cast_precision_loss, reason = "進度條比例，只供顯示")]
                 a.set_progress(count as f32 / files.len().max(1) as f32);
                 a.set_failures(failures as i32);
                 a.set_phase(if system_aborted {

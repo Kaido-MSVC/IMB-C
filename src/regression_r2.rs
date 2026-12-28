@@ -14,6 +14,10 @@ fn icc_png(dir: &Path) -> PathBuf {
     .unwrap();
     src
 }
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "呼叫端直接傳位元組字串常值"
+)]
 fn resource(id: u16, signature: &[u8; 4], data: &[u8], pad: bool) -> Vec<u8> {
     let mut bytes = signature.to_vec();
     bytes.extend(id.to_be_bytes());

@@ -4,6 +4,10 @@ use std::{
     path::{Path, PathBuf},
 };
 #[derive(Clone, Debug, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "每個欄位對應設定檔中的一個獨立開關"
+)]
 pub struct Preferences {
     pub language: i32,
     pub theme: i32,

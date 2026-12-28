@@ -3,6 +3,10 @@ const PROFILE: &str = "[IMBC_WEBP_PROFILE]";
 const JXL: &str = "[IMBC_WEBP_JXL_COLOR]";
 const PRECISION: &str = "[IMBC_WEBP_RGB_PRECISION]";
 
+#[expect(
+    clippy::trivially_copy_pass_by_ref,
+    reason = "呼叫端直接傳位元組字串常值"
+)]
 pub fn profile(model: &[u8; 4], jxl_decoder: bool) -> String {
     let tag = if jxl_decoder { JXL } else { PROFILE };
     format!(

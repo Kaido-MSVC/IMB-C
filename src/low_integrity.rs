@@ -730,6 +730,10 @@ impl Sandbox {
         check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &raw mut original) })?;
         Self::from_token(unsafe { OwnedHandle::from_raw_handle(original) }, true)
     }
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "接手 token 的擁有權，函式結束時關閉"
+    )]
     fn from_token(original: OwnedHandle, simulate_elevated: bool) -> io::Result<Self> {
         let administrators = sid("S-1-5-32-544")?;
         // 測試模擬：提升權限時「父程序啟用、子程序 deny-only」的是 Administrators；一般權限下

@@ -511,12 +511,14 @@ fn security_job_unwind_retains_shared_directory_after_catch() {
 fn security_pump_panic_notifies_controller() {
     struct PanicRead;
     impl std::io::Read for PanicRead {
+        #[expect(clippy::panic_in_result_fn, reason = "測試就是要注入 panic")]
         fn read(&mut self, _: &mut [u8]) -> std::io::Result<usize> {
             panic!("reader fixture");
         }
     }
     struct PanicWrite;
     impl std::io::Write for PanicWrite {
+        #[expect(clippy::panic_in_result_fn, reason = "測試就是要注入 panic")]
         fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
             panic!("writer fixture");
         }
@@ -838,6 +840,7 @@ fn security_core_ignores_stealth_policy_and_delegate_search_paths() {
 
 #[test]
 #[ignore = "Explicit staged large-image profile only; IMBC_TEST_SIDE and IMBC_TEST_FORMAT required"]
+#[expect(clippy::similar_names, reason = "成對的量測值，名稱刻意對齊")]
 fn security_large_image_profile() {
     let side: u64 = std::env::var("IMBC_TEST_SIDE").unwrap().parse().unwrap();
     assert!(side <= 20000);
