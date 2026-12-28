@@ -89,7 +89,11 @@ fn main() {
                 );
             }
             if (index == 5 || index == 6) && target == 1 {
-                assert_eq!(baseline, pixels(&test_engine, &result));
+                assert_eq!(
+                    baseline,
+                    pixels(&test_engine, &result),
+                    "pixels differ from the baseline"
+                );
             }
             count += 1;
         }
@@ -110,11 +114,15 @@ fn main() {
     let jpeg = &seeds[2];
     let (packed, _, verified) =
         engine::jpeg_reconstruction(&tools, jpeg, &out, true, None, &c).unwrap();
-    assert!(verified);
+    assert!(verified, "JPEG to JXL was not verified");
     let (restored, _, verified) =
         engine::jpeg_reconstruction(&tools, &packed, &out, false, Some(jpeg), &c).unwrap();
-    assert!(verified);
-    assert_eq!(fs::read(jpeg).unwrap(), fs::read(restored).unwrap());
+    assert!(verified, "JXL to JPEG was not verified");
+    assert_eq!(
+        fs::read(jpeg).unwrap(),
+        fs::read(restored).unwrap(),
+        "restored JPEG bytes differ"
+    );
     assert!(
         engine::jpeg_reconstruction(&tools, &seeds[6], &out, false, None, &c).is_err(),
         "pixel JXL must not fall back to lossy JPEG"
@@ -125,7 +133,10 @@ fn main() {
     );
     let damaged = out.join("damaged.jxl");
     fs::write(&damaged, b"invalid JXL").unwrap();
-    assert!(engine::convert(&engine, &damaged, &out, engine::Format::Png, &c).is_err());
+    assert!(
+        engine::convert(&engine, &damaged, &out, engine::Format::Png, &c).is_err(),
+        "damaged JXL must be rejected"
+    );
     assert!(
         engine::convert(
             &engine,
@@ -134,7 +145,8 @@ fn main() {
             engine::Format::Png,
             &c
         )
-        .is_err()
+        .is_err(),
+        "multi-page TIFF must be rejected"
     );
     assert!(
         engine::convert(
@@ -144,7 +156,8 @@ fn main() {
             engine::Format::Jxl,
             &c
         )
-        .is_err()
+        .is_err(),
+        "PSD without a composite must be rejected"
     );
     assert!(
         engine::convert(
@@ -154,22 +167,26 @@ fn main() {
             engine::Format::Tiff,
             &c
         )
-        .is_err()
+        .is_err(),
+        "animated WebP must be rejected"
     );
     // New output formats retain non-clobber naming, even in the source directory.
     let before = fs::read(&source).unwrap();
     let one = engine::convert(&engine, &source, &out, engine::Format::Jxl, &c).unwrap();
     let two = engine::convert(&engine, &source, &out, engine::Format::Jxl, &c).unwrap();
-    assert_ne!(one, two);
-    assert_eq!(before, fs::read(&source).unwrap());
+    assert_ne!(one, two, "existing output must not be overwritten");
+    assert_eq!(before, fs::read(&source).unwrap(), "source was modified");
     let cancelled = AtomicBool::new(true);
-    assert!(engine::jpeg_reconstruction(&tools, jpeg, &out, true, None, &cancelled).is_err());
+    assert!(
+        engine::jpeg_reconstruction(&tools, jpeg, &out, true, None, &cancelled).is_err(),
+        "cancelled reconstruction must fail"
+    );
     let mut file = fs::File::open(&source).unwrap();
     let hash = engine::sha256(&mut file).unwrap();
     file.seek(SeekFrom::Start(0)).unwrap();
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).unwrap();
-    assert_ne!(hash, "");
+    assert_ne!(hash, "", "SHA-256 text is empty");
     println!(
         "PASS: {count} changed conversion pairs; RGBA (including hidden RGB), RGB and grayscale lossless checks; JPEG SHA-256 round trip, strict reconstruction rejection, mismatch, corrupt input, multipage TIFF, PSD, animation, naming and cancellation."
     );

@@ -52,7 +52,8 @@ fn main() {
                 .arg("app.rc")
                 .status()
                 .expect("Run Windows SDK resource compiler")
-                .success()
+                .success(),
+            "rc.exe failed to compile app.rc"
         );
         println!("cargo:rustc-link-arg-bin={binary}={}", out.display());
     }

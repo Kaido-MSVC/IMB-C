@@ -62,7 +62,10 @@ fn main() {
                 &c,
             );
             if matches!(format, engine::Format::Psd | engine::Format::Psb) {
-                assert!(result.unwrap_err().contains("Alpha"));
+                assert!(
+                    result.unwrap_err().contains("Alpha"),
+                    "hidden Alpha to {format:?} must be rejected"
+                );
                 println!("PASS hidden Alpha {format:?}: safely rejected");
                 continue;
             }
@@ -81,7 +84,10 @@ fn main() {
                     continue;
                 }
                 if src.extension().unwrap() == "psd" && matches!(format, engine::Format::Webp) {
-                    assert!(result.unwrap_err().contains("無損像素驗證失敗"));
+                    assert!(
+                        result.unwrap_err().contains("無損像素驗證失敗"),
+                        "fractional PSD to lossless WebP must be rejected"
+                    );
                     rows.push(
                         "PSD fractional composite → lossless WebP: correctly rejected".into(),
                     );
@@ -103,7 +109,10 @@ fn main() {
                 let (_, v) =
                     engine::convert_with_options(&engine, &f.join(n), &out, format, &opt, &c)
                         .unwrap();
-                assert!(v.exact && v.icc && v.input_depth == 16 && v.output_depth >= 16);
+                assert!(
+                    v.exact && v.icc && v.input_depth == 16 && v.output_depth >= 16,
+                    "{n} to {format:?}: exact 16-bit output with ICC expected, got {v}"
+                );
                 rows.push(format!("{n} {format:?}: {v}"));
                 println!("PASS {n} {format:?}");
             }
@@ -118,9 +127,14 @@ fn main() {
                     &c
                 )
                 .unwrap_err()
-                .contains("8-bit")
+                .contains("8-bit"),
+                "{n}: 16-bit to WebP must be rejected as 8-bit only"
             );
-            assert_eq!(before, fs::read_dir(&out).unwrap().count());
+            assert_eq!(
+                before,
+                fs::read_dir(&out).unwrap().count(),
+                "{n}: rejected conversion left an output file"
+            );
         }
     }
     // Quality changes must alter actual encoded output. Both remain classified as lossy.
@@ -150,7 +164,11 @@ fn main() {
         &c,
     )
     .unwrap();
-    assert_ne!(fs::read(low).unwrap(), fs::read(high).unwrap());
+    assert_ne!(
+        fs::read(low).unwrap(),
+        fs::read(high).unwrap(),
+        "quality setting did not change the output"
+    );
     // ICC conversion uses an embedded source profile and a separately selected target.
     let target = root.join("work/v13-target.icc");
     let profile =
@@ -169,7 +187,10 @@ fn main() {
         &c,
     )
     .unwrap();
-    assert!(v.transformed && v.icc && v.exact);
+    assert!(
+        v.transformed && v.icc && v.exact,
+        "ICC conversion must be transformed, tagged and exact: {v}"
+    );
     assert!(
         engine::convert_with_options(
             &engine,
@@ -180,7 +201,8 @@ fn main() {
             &c
         )
         .unwrap_err()
-        .contains("沒有 ICC")
+        .contains("沒有 ICC"),
+        "ICC conversion without a source profile must be rejected"
     );
     fs::write(&target, b"bad ICC").unwrap();
     assert!(
@@ -192,7 +214,8 @@ fn main() {
             &color,
             &c
         )
-        .is_err()
+        .is_err(),
+        "invalid target ICC must be rejected"
     );
     let jpeg = seeds
         .iter()
@@ -200,11 +223,15 @@ fn main() {
         .unwrap();
     let (packed, _, verified) =
         engine::jpeg_reconstruction(&tools, jpeg, &out, true, None, &c).unwrap();
-    assert!(verified);
+    assert!(verified, "JPEG to JXL was not verified");
     let (restored, _, verified) =
         engine::jpeg_reconstruction(&tools, &packed, &out, false, Some(jpeg), &c).unwrap();
-    assert!(verified);
-    assert_eq!(fs::read(jpeg).unwrap(), fs::read(restored).unwrap());
+    assert!(verified, "JXL to JPEG was not verified");
+    assert_eq!(
+        fs::read(jpeg).unwrap(),
+        fs::read(restored).unwrap(),
+        "restored JPEG bytes differ"
+    );
     assert!(
         engine::jpeg_reconstruction(
             &tools,
@@ -217,7 +244,8 @@ fn main() {
             None,
             &c
         )
-        .is_err()
+        .is_err(),
+        "pixel JXL must not reconstruct a JPEG"
     );
     assert!(
         engine::jpeg_reconstruction(
@@ -228,7 +256,8 @@ fn main() {
             Some(&f.join("v13-hidden.png")),
             &c
         )
-        .is_err()
+        .is_err(),
+        "mismatched reference must be rejected"
     );
     for n in [
         "invalid-idat-v121.png",
@@ -242,7 +271,11 @@ fn main() {
                 .is_err(),
             "{n}"
         );
-        assert_eq!(count, fs::read_dir(&out).unwrap().count());
+        assert_eq!(
+            count,
+            fs::read_dir(&out).unwrap().count(),
+            "{n}: rejected conversion left an output file"
+        );
     }
     assert!(
         engine::convert_with_options(
@@ -254,7 +287,8 @@ fn main() {
             &AtomicBool::new(true)
         )
         .unwrap_err()
-        .contains("取消")
+        .contains("取消"),
+        "cancelled conversion must report cancellation"
     );
     if !rows.is_empty() {
         fs::write(out.join("V13-RESULTS.txt"), rows.join("\n")).unwrap();

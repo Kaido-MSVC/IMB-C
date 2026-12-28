@@ -52,13 +52,21 @@ fn main() {
         let before = fs::read(&src).unwrap();
         let (packed, h, ok) =
             engine::jpeg_reconstruction(&tools, &src, &out, true, None, &off).unwrap();
-        assert!(ok);
+        assert!(ok, "{name}: JPEG to JXL was not verified");
         let (restored, h2, ok) =
             engine::jpeg_reconstruction(&tools, &packed, &out, false, Some(&src), &off).unwrap();
-        assert!(ok);
-        assert_eq!(h, h2);
-        assert_eq!(before, fs::read(restored).unwrap());
-        assert_eq!(before, fs::read(src).unwrap());
+        assert!(ok, "{name}: JXL to JPEG was not verified");
+        assert_eq!(h, h2, "{name}: SHA-256 differs between directions");
+        assert_eq!(
+            before,
+            fs::read(restored).unwrap(),
+            "{name}: restored JPEG bytes differ"
+        );
+        assert_eq!(
+            before,
+            fs::read(src).unwrap(),
+            "{name}: source JPEG was modified"
+        );
         println!(
             "PASS JPEG bytes {name} length={} SHA256={h}; EXIF/XMP/ICC/COM included",
             before.len()
