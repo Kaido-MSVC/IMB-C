@@ -28,7 +28,8 @@ strip = true
 [lints.rust]
 unsafe_op_in_unsafe_fn = "warn"          # each unsafe op needs its own unsafe block
 missing_debug_implementations = "warn"   # every public type implements Debug
-unreachable_pub = "warn"                 # pub items that aren't actually exported
+# 共用模組以 #[path] 編入多個 bin，pub 的必要範圍各不相同；抽出 lib.rs 時再啟用。
+unreachable_pub = "allow"
 rust_2018_idioms = { level = "warn", priority = -1 } # 2018-edition idioms, e.g. Formatter<'_>
 
 [lints.clippy]
@@ -43,7 +44,8 @@ panic_in_result_fn = "warn"              # a fn returning Result shouldn't also 
 missing_assert_message = "warn"          # assert! says what went wrong (quiet inside #[test])
 
 # Suppressions must explain themselves and expire when no longer needed.
-allow_attributes = "warn"                # prefer #[expect] over #[allow] (needs rust-version 1.81+)
+# 同一函式在某些 bin 有用到、某些沒有，改成 #[expect] 會產生 unfulfilled_lint_expectations；仍要求每個 allow 寫明 reason。
+allow_attributes = "allow"
 allow_attributes_without_reason = "warn" # every suppression says why (needs rust-version 1.81+)
 
 # Unsafe must be justified.
@@ -51,7 +53,8 @@ undocumented_unsafe_blocks = "warn"      # // SAFETY: comment on every unsafe bl
 multiple_unsafe_ops_per_block = "warn"   # one unsafe operation per block
 
 # API shape.
-fn_params_excessive_bools = "warn"       # bool parameters: use an enum or two methods
+# clippy.toml 的上限是 0；現有的 bool 參數多為內部函式，改用 enum 會牽動 ACL 與 JPEG 重建流程。
+fn_params_excessive_bools = "allow"
 struct_excessive_bools = "warn"          # many bool fields: use an enum or bitflags
 clone_on_ref_ptr = "warn"                # write Rc::clone(&x) so cheap clones are visible
 redundant_clone = "warn"                 # a clone whose original is never used again
@@ -66,7 +69,8 @@ dbg_macro = "warn"
 todo = "warn"
 
 # Casts that silently lose information.
-as_conversions = "warn"                  # prefer From / TryFrom
+# Win32 FFI 大量使用 as；有風險的轉型由下面的 cast_* 逐項把關。
+as_conversions = "allow"
 cast_possible_truncation = "warn"
 cast_sign_loss = "warn"
 
@@ -75,3 +79,9 @@ module_name_repetitions = "allow"
 must_use_candidate = "allow"
 module_inception = "allow"               # a leaf module named after its main item is fine
 enum_glob_use = "allow"                  # use Enum::* inside a function that matches on it
+
+# 本專案另外停用的 pedantic lint。
+too_many_lines = "allow"                 # 轉檔、沙箱啟動與快取建立是循序流程，為行數拆分容易弄亂資源釋放順序
+large_stack_arrays = "allow"             # 皆為 64 KiB 的固定讀取／路徑緩衝區；單一函式最多 128 KiB，低於執行緒堆疊 1–2 MiB
+items_after_statements = "allow"         # FFI 宣告與輔助型別刻意放在唯一使用處旁邊
+format_collect = "allow"                 # 只用於短的十六進位字串，效能差異可忽略
