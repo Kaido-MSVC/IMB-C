@@ -117,7 +117,7 @@ impl Destination {
             let mut attributes = ObjectAttributes {
                 length: std::mem::size_of::<ObjectAttributes>() as u32,
                 root: self.dir.as_raw_handle(),
-                name: &mut unicode,
+                name: &raw mut unicode,
                 attributes: 0x40, // OBJ_CASE_INSENSITIVE
                 security: std::ptr::null_mut(),
                 quality: std::ptr::null_mut(),
@@ -129,11 +129,11 @@ impl Destination {
             let mut handle = std::ptr::null_mut();
             let result = unsafe {
                 NtCreateFile(
-                    &mut handle,
+                    &raw mut handle,
                     // GENERIC_READ | GENERIC_WRITE | DELETE | SYNCHRONIZE
                     0xc011_0000,
-                    &mut attributes,
-                    &mut status,
+                    &raw mut attributes,
+                    &raw mut status,
                     std::ptr::null(),
                     0x80, // FILE_ATTRIBUTE_NORMAL
                     1,    // 只共享讀取：發布前其他程序無法改寫已驗證的位元組
@@ -202,7 +202,7 @@ impl OutputTemp {
             NtSetInformationFile(
                 self.file.as_raw_handle(),
                 status.as_mut_ptr().cast(),
-                (&info as *const RenameInfo).cast(),
+                (&raw const info).cast(),
                 std::mem::size_of::<RenameInfo>() as u32,
                 10, // FileRenameInformation
             )

@@ -95,7 +95,7 @@ impl ProcessGuard {
             QueryInformationJobObject(
                 self.handle(),
                 3,
-                (&mut ids as *mut Ids).cast(),
+                (&raw mut ids).cast(),
                 std::mem::size_of_val(&ids) as u32,
                 std::ptr::null_mut(),
             )
@@ -120,7 +120,7 @@ impl ProcessGuard {
             QueryInformationJobObject(
                 self.0.as_raw_handle(),
                 8, // JobObjectBasicAndIoAccountingInformation
-                (&mut info as *mut IoAccounting).cast(),
+                (&raw mut info).cast(),
                 std::mem::size_of_val(&info) as u32,
                 std::ptr::null_mut(),
             )
@@ -137,7 +137,7 @@ impl ProcessGuard {
             QueryInformationJobObject(
                 self.0.as_raw_handle(),
                 9,
-                (&mut info as *mut ExtendedLimits).cast(),
+                (&raw mut info).cast(),
                 std::mem::size_of_val(&info) as u32,
                 std::ptr::null_mut(),
             )
@@ -197,7 +197,7 @@ impl ProcessGuard {
             SetInformationJobObject(
                 handle,
                 9,
-                (&limits as *const ExtendedLimits).cast(),
+                (&raw const limits).cast(),
                 std::mem::size_of_val(&limits) as u32,
             )
         } == 0
@@ -220,7 +220,7 @@ impl ProcessGuard {
             SetInformationJobObject(
                 guard.handle(),
                 4, // JobObjectBasicUIRestrictions
-                (&restrictions as *const u32).cast(),
+                (&raw const restrictions).cast(),
                 4,
             )
         } == 0
@@ -236,7 +236,7 @@ impl ProcessGuard {
             QueryInformationJobObject(
                 self.handle(),
                 4,
-                (&mut ui as *mut u32).cast(),
+                (&raw mut ui).cast(),
                 4,
                 std::ptr::null_mut(),
             )
@@ -249,7 +249,7 @@ impl ProcessGuard {
             QueryInformationJobObject(
                 self.handle(),
                 9,
-                (&mut info as *mut ExtendedLimits).cast(),
+                (&raw mut info).cast(),
                 std::mem::size_of_val(&info) as u32,
                 std::ptr::null_mut(),
             )
@@ -281,7 +281,7 @@ impl ProcessGuard {
             SetInformationJobObject(
                 handle,
                 9,
-                (&limits as *const ExtendedLimits).cast(),
+                (&raw const limits).cast(),
                 std::mem::size_of_val(&limits) as u32,
             )
         } == 0
@@ -314,7 +314,7 @@ impl ProcessGuard {
                 QueryInformationJobObject(
                     self.0.as_raw_handle(),
                     1,
-                    (&mut info as *mut Accounting).cast(),
+                    (&raw mut info).cast(),
                     std::mem::size_of_val(&info) as u32,
                     std::ptr::null_mut(),
                 )
@@ -385,7 +385,7 @@ mod tests {
                 QueryInformationJobObject(
                     guard.handle(),
                     9,
-                    (&mut info as *mut ExtendedLimits).cast(),
+                    (&raw mut info).cast(),
                     std::mem::size_of_val(&info) as u32,
                     std::ptr::null_mut(),
                 )

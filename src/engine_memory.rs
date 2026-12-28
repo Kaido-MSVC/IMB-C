@@ -28,7 +28,7 @@ pub(super) fn external_ceiling_mib() -> u64 {
         ..Default::default()
     };
     // SAFETY: MemoryStatus matches MEMORYSTATUSEX and is initialized for the API.
-    if unsafe { GlobalMemoryStatusEx(&mut status) } == 0 {
+    if unsafe { GlobalMemoryStatusEx(&raw mut status) } == 0 {
         return 1024;
     }
     (status.total_phys / 2).min(status.avail_page.saturating_sub(2048 * MIB)) / MIB
@@ -74,7 +74,7 @@ impl Lease {
                 length: std::mem::size_of::<MemoryStatus>() as u32,
                 ..Default::default()
             };
-            if unsafe { GlobalMemoryStatusEx(&mut status) } == 0 {
+            if unsafe { GlobalMemoryStatusEx(&raw mut status) } == 0 {
                 return Err(io::Error::last_os_error().to_string());
             }
             // 不依賴分頁檔自動擴充：僅採用當下 available commit，另留至少 2 GiB。

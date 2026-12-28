@@ -55,7 +55,7 @@ impl Read for PipeReader<'_> {
                     std::ptr::null_mut(),
                     0,
                     std::ptr::null_mut(),
-                    &mut available,
+                    &raw mut available,
                     std::ptr::null_mut(),
                 )
             } == 0

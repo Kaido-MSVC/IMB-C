@@ -110,7 +110,7 @@ fn junction(link: &Path, target: &Path) -> std::io::Result<()> {
             data.len() as u32,
             std::ptr::null_mut(),
             0,
-            &mut returned,
+            &raw mut returned,
             std::ptr::null_mut(),
         )
     } == 0

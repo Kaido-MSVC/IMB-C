@@ -85,8 +85,8 @@ pub(super) fn spawn_regular(
             0x08080000,
             std::ptr::null_mut(),
             cwd.as_ptr(),
-            &mut startup,
-            &mut info,
+            &raw mut startup,
+            &raw mut info,
         )
     })?;
     let _thread = unsafe { OwnedHandle::from_raw_handle(info.thread) };
@@ -378,13 +378,13 @@ impl Drop for Local {
 fn set_user_defaults(token: Handle, container: &str) -> io::Result<()> {
     let mut size = 0;
     unsafe {
-        GetTokenInformation(token, 1, std::ptr::null_mut(), 0, &mut size); // TokenUser
+        GetTokenInformation(token, 1, std::ptr::null_mut(), 0, &raw mut size); // TokenUser
     }
     if (size as usize) < std::mem::size_of::<SidAttributes>() {
         return Err(io::Error::other("Token 使用者大小錯誤"));
     }
     let mut data = vec![0usize; (size as usize).div_ceil(std::mem::size_of::<usize>())];
-    check(unsafe { GetTokenInformation(token, 1, data.as_mut_ptr().cast(), size, &mut size) })?;
+    check(unsafe { GetTokenInformation(token, 1, data.as_mut_ptr().cast(), size, &raw mut size) })?;
     let user = unsafe { &*data.as_ptr().cast::<SidAttributes>() }.sid;
     let user_text = sid_string(user)?;
     // AppContainer 程序必須能存取自己以預設 DACL 建立的物件，否則 DLL 初始化失敗
@@ -398,7 +398,7 @@ fn set_user_defaults(token: Handle, container: &str) -> io::Result<()> {
         SetTokenInformation(
             token,
             4,
-            (&mut owner as *mut Handle).cast(),
+            (&raw mut owner).cast(),
             std::mem::size_of::<Handle>() as u32,
         )
     })
@@ -410,13 +410,15 @@ fn set_default_dacl(token: Handle, sddl: &str) -> io::Result<()> {
         ConvertStringSecurityDescriptorToSecurityDescriptorW(
             text.as_ptr(),
             1,
-            &mut sd,
+            &raw mut sd,
             std::ptr::null_mut(),
         )
     })?;
     let sd = Local(sd);
     let (mut present, mut defaulted, mut dacl) = (0, 0, std::ptr::null_mut());
-    check(unsafe { GetSecurityDescriptorDacl(sd.0, &mut present, &mut dacl, &mut defaulted) })?;
+    check(unsafe {
+        GetSecurityDescriptorDacl(sd.0, &raw mut present, &raw mut dacl, &raw mut defaulted)
+    })?;
     if present == 0 || dacl.is_null() {
         return Err(io::Error::other("預設 DACL 建立失敗"));
     }
@@ -425,19 +427,19 @@ fn set_default_dacl(token: Handle, sddl: &str) -> io::Result<()> {
         SetTokenInformation(
             token,
             6,
-            (&mut value as *mut Handle).cast(),
+            (&raw mut value).cast(),
             std::mem::size_of::<Handle>() as u32,
         )
     })
 }
 fn sid(text: &str) -> io::Result<Local> {
     let mut value = std::ptr::null_mut();
-    check(unsafe { ConvertStringSidToSidW(wide(text)?.as_ptr(), &mut value) })?;
+    check(unsafe { ConvertStringSidToSidW(wide(text)?.as_ptr(), &raw mut value) })?;
     Ok(Local(value))
 }
 fn sid_string(sid: Handle) -> io::Result<String> {
     let mut text = std::ptr::null_mut();
-    check(unsafe { ConvertSidToStringSidW(sid, &mut text) })?;
+    check(unsafe { ConvertSidToStringSidW(sid, &raw mut text) })?;
     let owner = Local(text.cast());
     let value = unsafe {
         let len = (0..).take_while(|&i| *text.add(i) != 0).count();
@@ -488,7 +490,7 @@ impl Container {
                     wide("IMB-C isolated image engine job")?.as_ptr(),
                     std::ptr::null(),
                     0,
-                    &mut sid,
+                    &raw mut sid,
                 )
             };
             // 已存在代表名稱碰撞；絕不沿用，以免與其他工作共用 SID。
@@ -560,9 +562,9 @@ fn add_allowed_ace(
             4,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
-            &mut dacl,
+            &raw mut dacl,
             std::ptr::null_mut(),
-            &mut descriptor,
+            &raw mut descriptor,
         )
     };
     if error != 0 {
@@ -582,7 +584,7 @@ fn add_allowed_ace(
         },
     };
     let mut updated = std::ptr::null_mut();
-    let error = unsafe { SetEntriesInAclW(1, &entry, dacl, &mut updated) };
+    let error = unsafe { SetEntriesInAclW(1, &raw const entry, dacl, &raw mut updated) };
     if error != 0 {
         return Err(io::Error::from_raw_os_error(error as i32));
     }
@@ -620,7 +622,7 @@ pub(super) fn recover_stale_profiles() -> Vec<String> {
             path.as_ptr(),
             0,
             0x20019,
-            &mut key,
+            &raw mut key,
         )
     } != 0
     {
@@ -636,7 +638,7 @@ pub(super) fn recover_stale_profiles() -> Vec<String> {
                 key,
                 index,
                 name.as_mut_ptr(),
-                &mut size,
+                &raw mut size,
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
@@ -657,7 +659,7 @@ pub(super) fn recover_stale_profiles() -> Vec<String> {
                 2,
                 std::ptr::null_mut(),
                 moniker.as_mut_ptr(),
-                &mut bytes,
+                &raw mut bytes,
             )
         } != 0
         {
@@ -709,7 +711,7 @@ pub(super) struct Sandbox {
 impl Sandbox {
     pub(super) fn new() -> io::Result<Self> {
         let mut original = std::ptr::null_mut();
-        check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &mut original) })?; // QUERY | DUPLICATE | ASSIGN_PRIMARY | ADJUST_DEFAULT
+        check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &raw mut original) })?; // QUERY | DUPLICATE | ASSIGN_PRIMARY | ADJUST_DEFAULT
         Self::from_token(unsafe { OwnedHandle::from_raw_handle(original) }, false)
     }
     /// 本次呼叫的 AppContainer SID（S-1-15-2-…）。
@@ -722,7 +724,7 @@ impl Sandbox {
     #[cfg(test)]
     pub(super) fn from_elevated_style_token() -> io::Result<Self> {
         let mut original = std::ptr::null_mut();
-        check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &mut original) })?;
+        check(unsafe { OpenProcessToken(GetCurrentProcess(), 0x008b, &raw mut original) })?;
         Self::from_token(unsafe { OwnedHandle::from_raw_handle(original) }, true)
     }
     fn from_token(original: OwnedHandle, simulate_elevated: bool) -> io::Result<Self> {
@@ -757,7 +759,7 @@ impl Sandbox {
                 std::ptr::null_mut(),
                 0,
                 std::ptr::null(),
-                &mut token,
+                &raw mut token,
             )
         })?;
         let token = unsafe { OwnedHandle::from_raw_handle(token) };
@@ -781,7 +783,7 @@ impl Sandbox {
             SetTokenInformation(
                 token.as_raw_handle(),
                 25,
-                (&mut label as *mut SidAttributes).cast(),
+                (&raw mut label).cast(),
                 (std::mem::size_of::<SidAttributes>() + 12) as u32,
             )
         })?;
@@ -805,15 +807,19 @@ impl Sandbox {
             ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 sddl.as_ptr(),
                 1,
-                &mut sd,
+                &raw mut sd,
                 std::ptr::null_mut(),
             )
         })?;
         let sd = Local(sd);
         let (mut present, mut defaulted) = (0, 0);
         let (mut dacl, mut sacl) = (std::ptr::null_mut(), std::ptr::null_mut());
-        check(unsafe { GetSecurityDescriptorDacl(sd.0, &mut present, &mut dacl, &mut defaulted) })?;
-        check(unsafe { GetSecurityDescriptorSacl(sd.0, &mut present, &mut sacl, &mut defaulted) })?;
+        check(unsafe {
+            GetSecurityDescriptorDacl(sd.0, &raw mut present, &raw mut dacl, &raw mut defaulted)
+        })?;
+        check(unsafe {
+            GetSecurityDescriptorSacl(sd.0, &raw mut present, &raw mut sacl, &raw mut defaulted)
+        })?;
         for (mask, description) in [(0x80000004, "DACL"), (0x10, "LABEL")] {
             let error = unsafe {
                 SetSecurityInfo(
@@ -935,8 +941,8 @@ impl Sandbox {
                 0x0008040c,
                 env.as_mut_ptr().cast(),
                 cwd.as_ref().map_or(std::ptr::null(), |v| v.as_ptr()),
-                &mut startup,
-                &mut info,
+                &raw mut startup,
+                &raw mut info,
             )
         })?; // DETACHED_PROCESS | EXTENDED_STARTUPINFO | UNICODE_ENV | SUSPENDED
         // 不配置主控台：主控台程式初始化需建立 conhost.exe 子程序，與禁止子程序政策衝突
@@ -1027,7 +1033,7 @@ fn duplicate(handle: Handle, access: u32) -> io::Result<OwnedHandle> {
             GetCurrentProcess(),
             handle,
             GetCurrentProcess(),
-            &mut copy,
+            &raw mut copy,
             access,
             1,
             0,
@@ -1037,7 +1043,7 @@ fn duplicate(handle: Handle, access: u32) -> io::Result<OwnedHandle> {
 }
 fn pipe() -> io::Result<(File, File)> {
     let (mut read, mut write) = (std::ptr::null_mut(), std::ptr::null_mut());
-    check(unsafe { CreatePipe(&mut read, &mut write, std::ptr::null_mut(), 65536) })?;
+    check(unsafe { CreatePipe(&raw mut read, &raw mut write, std::ptr::null_mut(), 65536) })?;
     Ok(unsafe { (File::from_raw_handle(read), File::from_raw_handle(write)) })
 }
 fn quote(value: &OsStr) -> Vec<u16> {
@@ -1064,14 +1070,14 @@ impl Attributes {
     fn new(count: u32) -> io::Result<Self> {
         let mut size = 0;
         unsafe {
-            InitializeProcThreadAttributeList(std::ptr::null_mut(), count, 0, &mut size);
+            InitializeProcThreadAttributeList(std::ptr::null_mut(), count, 0, &raw mut size);
         }
         if size == 0 {
             return Err(io::Error::last_os_error());
         }
         let mut storage = vec![0usize; size.div_ceil(std::mem::size_of::<usize>())];
         check(unsafe {
-            InitializeProcThreadAttributeList(storage.as_mut_ptr().cast(), count, 0, &mut size)
+            InitializeProcThreadAttributeList(storage.as_mut_ptr().cast(), count, 0, &raw mut size)
         })?;
         Ok(Self(storage))
     }
@@ -1084,7 +1090,7 @@ impl Attributes {
                 self.ptr(),
                 0,
                 key,
-                (value as *mut T).cast(),
+                std::ptr::from_mut::<T>(value).cast(),
                 std::mem::size_of::<T>(),
                 std::ptr::null_mut(),
                 std::ptr::null_mut(),
@@ -1101,7 +1107,7 @@ impl Drop for Attributes {
 }
 pub(super) fn integrity(process: Handle) -> io::Result<u32> {
     let mut token = std::ptr::null_mut();
-    check(unsafe { OpenProcessToken(process, 8, &mut token) })?;
+    check(unsafe { OpenProcessToken(process, 8, &raw mut token) })?;
     let token = unsafe { OwnedHandle::from_raw_handle(token) };
     let mut size = 0;
     unsafe {
@@ -1110,7 +1116,7 @@ pub(super) fn integrity(process: Handle) -> io::Result<u32> {
             25,
             std::ptr::null_mut(),
             0,
-            &mut size,
+            &raw mut size,
         );
     }
     if size < std::mem::size_of::<SidAttributes>() as u32 {
@@ -1123,7 +1129,7 @@ pub(super) fn integrity(process: Handle) -> io::Result<u32> {
             25,
             data.as_mut_ptr().cast(),
             size,
-            &mut size,
+            &raw mut size,
         )
     })?;
     let label = unsafe { &*data.as_ptr().cast::<SidAttributes>() };
@@ -1132,16 +1138,16 @@ pub(super) fn integrity(process: Handle) -> io::Result<u32> {
 /// 子程序 Token 的 AppContainer SID；不是 AppContainer 時回傳錯誤。
 pub(super) fn app_container_sid(process: Handle) -> io::Result<String> {
     let mut token = std::ptr::null_mut();
-    check(unsafe { OpenProcessToken(process, 8, &mut token) })?;
+    check(unsafe { OpenProcessToken(process, 8, &raw mut token) })?;
     let token = unsafe { OwnedHandle::from_raw_handle(token) };
     let (mut is_container, mut size) = (0u32, 0u32);
     check(unsafe {
         GetTokenInformation(
             token.as_raw_handle(),
             29, // TokenIsAppContainer
-            (&mut is_container as *mut u32).cast(),
+            (&raw mut is_container).cast(),
             4,
-            &mut size,
+            &raw mut size,
         )
     })?;
     if is_container == 0 {
@@ -1153,7 +1159,7 @@ pub(super) fn app_container_sid(process: Handle) -> io::Result<String> {
             31,
             std::ptr::null_mut(),
             0,
-            &mut size,
+            &raw mut size,
         );
     }
     if (size as usize) < std::mem::size_of::<Handle>() {
@@ -1166,7 +1172,7 @@ pub(super) fn app_container_sid(process: Handle) -> io::Result<String> {
             31, // TokenAppContainerSid
             data.as_mut_ptr().cast(),
             size,
-            &mut size,
+            &raw mut size,
         )
     })?;
     sid_string(data[0] as Handle)
@@ -1188,14 +1194,14 @@ fn token_admin_attributes(token: Handle) -> io::Result<Option<u32>> {
     }
     let mut size = 0;
     unsafe {
-        GetTokenInformation(token, 2, std::ptr::null_mut(), 0, &mut size);
+        GetTokenInformation(token, 2, std::ptr::null_mut(), 0, &raw mut size);
     }
     let offset = std::mem::offset_of!(Groups, first);
     if (size as usize) < offset {
         return Err(io::Error::other("Token 群組大小錯誤"));
     }
     let mut data = vec![0usize; (size as usize).div_ceil(std::mem::size_of::<usize>())];
-    check(unsafe { GetTokenInformation(token, 2, data.as_mut_ptr().cast(), size, &mut size) })?;
+    check(unsafe { GetTokenInformation(token, 2, data.as_mut_ptr().cast(), size, &raw mut size) })?;
     let count = unsafe { *data.as_ptr().cast::<u32>() } as usize;
     if count > (size as usize - offset) / std::mem::size_of::<SidAttributes>() {
         return Err(io::Error::other("Token 群組數量錯誤"));
@@ -1217,7 +1223,7 @@ fn token_admin_attributes(token: Handle) -> io::Result<Option<u32>> {
 }
 pub(super) fn admin_attributes(process: Handle) -> io::Result<Option<u32>> {
     let mut token = std::ptr::null_mut();
-    check(unsafe { OpenProcessToken(process, 8, &mut token) })?;
+    check(unsafe { OpenProcessToken(process, 8, &raw mut token) })?;
     let token = unsafe { OwnedHandle::from_raw_handle(token) };
     token_admin_attributes(token.as_raw_handle())
 }
@@ -1239,7 +1245,7 @@ impl Child {
         match unsafe { WaitForSingleObject(self.process.as_raw_handle(), 0) } {
             0 => {
                 let mut code = 0;
-                check(unsafe { GetExitCodeProcess(self.process.as_raw_handle(), &mut code) })?;
+                check(unsafe { GetExitCodeProcess(self.process.as_raw_handle(), &raw mut code) })?;
                 Ok(Some(ExitStatus::from_raw(code)))
             }
             258 => Ok(None),
@@ -1269,7 +1275,7 @@ pub(super) mod test_support {
                 name.as_ptr(),
                 std::ptr::null(),
                 0,
-                &mut sid,
+                &raw mut sid,
             )
         };
         if hr != 0 {
@@ -1288,7 +1294,10 @@ pub(super) mod test_support {
         let mut sid = std::ptr::null_mut();
         assert_eq!(
             unsafe {
-                DeriveAppContainerSidFromAppContainerName(wide(name).unwrap().as_ptr(), &mut sid)
+                DeriveAppContainerSidFromAppContainerName(
+                    wide(name).unwrap().as_ptr(),
+                    &raw mut sid,
+                )
             },
             0
         );
@@ -1305,7 +1314,7 @@ pub(super) mod test_support {
                 path.as_ptr(),
                 0,
                 0x20019,
-                &mut key,
+                &raw mut key,
             )
         };
         if status == 0 {
@@ -1343,10 +1352,10 @@ pub(super) mod test_support {
             unsafe {
                 derive(
                     wide("imbc-runtime").unwrap().as_ptr(),
-                    &mut groups,
-                    &mut group_count,
-                    &mut caps,
-                    &mut cap_count,
+                    &raw mut groups,
+                    &raw mut group_count,
+                    &raw mut caps,
+                    &raw mut cap_count,
                 )
             },
             0

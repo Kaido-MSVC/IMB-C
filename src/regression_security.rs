@@ -89,7 +89,7 @@ fn lowil_child_fixture() {
                 GetStdHandle(-10i32 as u32),
                 b"X".as_ptr(),
                 1,
-                &mut written,
+                &raw mut written,
                 std::ptr::null_mut(),
             )
         },

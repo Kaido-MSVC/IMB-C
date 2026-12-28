@@ -124,7 +124,7 @@ fn lock(file: &File, at: u64, flags: u32) -> io::Result<bool> {
         offset_high: (at >> 32) as u32,
         ..Default::default()
     };
-    if unsafe { LockFileEx(file.as_raw_handle(), flags, 0, 1, 0, &mut overlapped) } != 0 {
+    if unsafe { LockFileEx(file.as_raw_handle(), flags, 0, 1, 0, &raw mut overlapped) } != 0 {
         return Ok(true);
     }
     let error = io::Error::last_os_error();
@@ -140,7 +140,7 @@ fn unlock(file: &File, at: u64) {
         offset_high: (at >> 32) as u32,
         ..Default::default()
     };
-    unsafe { UnlockFileEx(file.as_raw_handle(), 0, 1, 0, &mut overlapped) };
+    unsafe { UnlockFileEx(file.as_raw_handle(), 0, 1, 0, &raw mut overlapped) };
 }
 
 /// 磁碟區序號與 128 位元 File ID；任一為 0 視為無法可靠識別。
@@ -150,7 +150,7 @@ pub(super) fn file_identity(file: &File) -> io::Result<(u64, [u8; 16])> {
         GetFileInformationByHandleEx(
             file.as_raw_handle(),
             18, // FileIdInfo
-            (&mut info as *mut FileIdInfo).cast(),
+            (&raw mut info).cast(),
             std::mem::size_of::<FileIdInfo>() as u32,
         )
     } == 0
@@ -208,7 +208,16 @@ fn valid_instance_id(id: &str) -> bool {
 
 fn process_creation(process: *mut c_void) -> io::Result<u64> {
     let (mut created, mut exit, mut kernel, mut user) = (0u64, 0u64, 0u64, 0u64);
-    if unsafe { GetProcessTimes(process, &mut created, &mut exit, &mut kernel, &mut user) } == 0 {
+    if unsafe {
+        GetProcessTimes(
+            process,
+            &raw mut created,
+            &raw mut exit,
+            &raw mut kernel,
+            &raw mut user,
+        )
+    } == 0
+    {
         return Err(io::Error::last_os_error());
     }
     Ok(created)
@@ -259,7 +268,7 @@ pub(super) fn app_data_dir() -> io::Result<PathBuf> {
         };
         let mut raw = std::ptr::null_mut();
         let result =
-            unsafe { SHGetKnownFolderPath(&LOCAL_APP_DATA, 0, std::ptr::null_mut(), &mut raw) };
+            unsafe { SHGetKnownFolderPath(&LOCAL_APP_DATA, 0, std::ptr::null_mut(), &raw mut raw) };
         if result < 0 || raw.is_null() {
             if !raw.is_null() {
                 unsafe { CoTaskMemFree(raw.cast()) };
@@ -841,12 +850,12 @@ fn reap_orphans(pid: u32, created: u64, dirs: &[PathBuf]) -> usize {
         exe: [0; 260],
     };
     let mut children = Vec::new();
-    let mut more = unsafe { Process32FirstW(snapshot.as_raw_handle(), &mut entry) };
+    let mut more = unsafe { Process32FirstW(snapshot.as_raw_handle(), &raw mut entry) };
     while more != 0 {
         if entry.parent == pid && entry.pid != 0 {
             children.push(entry.pid);
         }
-        more = unsafe { Process32NextW(snapshot.as_raw_handle(), &mut entry) };
+        more = unsafe { Process32NextW(snapshot.as_raw_handle(), &raw mut entry) };
     }
     // PID 已被新程序重用時，新程序建立後才出現的子程序屬於新程序，不得處理。
     let reused_after =
@@ -867,7 +876,7 @@ fn reap_orphans(pid: u32, created: u64, dirs: &[PathBuf]) -> usize {
         let mut name = [0u16; 32768];
         let mut size = name.len() as u32;
         if unsafe {
-            QueryFullProcessImageNameW(handle.as_raw_handle(), 0, name.as_mut_ptr(), &mut size)
+            QueryFullProcessImageNameW(handle.as_raw_handle(), 0, name.as_mut_ptr(), &raw mut size)
         } == 0
         {
             continue;

@@ -68,7 +68,7 @@ fn query(file: &File) -> io::Result<(String, u32, bool, bool)> {
     // FileFsDeviceInformation：{ DeviceType, Characteristics }
     let mut device = [0u32; 2];
     let result = unsafe {
-        NtQueryVolumeInformationFile(handle, &mut status, device.as_mut_ptr().cast(), 8, 4)
+        NtQueryVolumeInformationFile(handle, &raw mut status, device.as_mut_ptr().cast(), 8, 4)
     };
     if result < 0 {
         return Err(io::Error::other(format!(
@@ -82,7 +82,7 @@ fn query(file: &File) -> io::Result<(String, u32, bool, bool)> {
     let result = unsafe {
         NtQueryVolumeInformationFile(
             handle,
-            &mut status,
+            &raw mut status,
             attributes.as_mut_ptr().cast(),
             std::mem::size_of_val(&attributes) as u32,
             5,
@@ -185,7 +185,7 @@ pub(super) fn free_bytes(file: &File) -> io::Result<u64> {
     let result = unsafe {
         NtQueryVolumeInformationFile(
             file.as_raw_handle(),
-            &mut status,
+            &raw mut status,
             info.as_mut_ptr().cast(),
             32,
             7,

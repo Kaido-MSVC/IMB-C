@@ -48,9 +48,8 @@ pub(super) fn delete_handle(file: &File) -> io::Result<()> {
         ) -> i32;
     }
     let delete: u8 = 1; // FILE_DISPOSITION_INFO::DeleteFile (BOOLEAN)
-    if unsafe {
-        SetFileInformationByHandle(file.as_raw_handle(), 4, (&delete as *const u8).cast(), 1)
-    } == 0
+    if unsafe { SetFileInformationByHandle(file.as_raw_handle(), 4, (&raw const delete).cast(), 1) }
+        == 0
     {
         return Err(io::Error::last_os_error());
     }
@@ -370,7 +369,7 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
     let mut attributes = ObjectAttributes {
         length: std::mem::size_of::<ObjectAttributes>() as u32,
         root: dir.as_raw_handle(),
-        name: &mut unicode,
+        name: &raw mut unicode,
         attributes: 0x1040, // CASE_INSENSITIVE | DONT_REPARSE
         security: std::ptr::null_mut(),
         qos: std::ptr::null_mut(),
@@ -381,10 +380,10 @@ pub(super) fn entry_state(dir: &File, name: &std::ffi::OsStr) -> io::Result<Entr
     // FILE_OPEN；OPEN_REPARSE_POINT | OPEN_FOR_BACKUP_INTENT | SYNCHRONOUS_IO_NONALERT。
     let status = unsafe {
         NtCreateFile(
-            &mut handle,
+            &raw mut handle,
             0x100080,
-            &mut attributes,
-            &mut iosb,
+            &raw mut attributes,
+            &raw mut iosb,
             std::ptr::null(),
             0,
             7,
@@ -440,7 +439,7 @@ fn require_ntfs(path: &Path) -> io::Result<()> {
             0,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
-            &mut flags,
+            &raw mut flags,
             system.as_mut_ptr(),
             system.len() as u32,
         )
@@ -542,7 +541,7 @@ pub(super) fn create_directory(
     let mut attributes = ObjectAttributes {
         length: std::mem::size_of::<ObjectAttributes>() as u32,
         root: parent.as_raw_handle(),
-        name: &mut unicode,
+        name: &raw mut unicode,
         attributes: 0x1040, // CASE_INSENSITIVE | DONT_REPARSE
         security: std::ptr::null_mut(),
         qos: std::ptr::null_mut(),
@@ -571,7 +570,7 @@ pub(super) fn create_directory(
         ConvertStringSecurityDescriptorToSecurityDescriptorW(
             sddl.as_ptr(),
             1,
-            &mut descriptor,
+            &raw mut descriptor,
             std::ptr::null_mut(),
         )
     } == 0
@@ -585,10 +584,10 @@ pub(super) fn create_directory(
     // 不使用 CreateDirectory → 重新開啟的兩步流程，避免建立後被替換。
     let status = unsafe {
         NtCreateFile(
-            &mut handle,
+            &raw mut handle,
             0x1f00a1, // 原有權限 + READ_CONTROL／WRITE_DAC／WRITE_OWNER，僅供新建目錄的隔離授權
-            &mut attributes,
-            &mut iosb,
+            &raw mut attributes,
+            &raw mut iosb,
             std::ptr::null(),
             0x10,
             sharing,
@@ -718,7 +717,7 @@ pub(super) fn free_bytes(path: &Path) -> io::Result<u64> {
     if unsafe {
         GetDiskFreeSpaceExW(
             wide.as_ptr(),
-            &mut free,
+            &raw mut free,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
         )

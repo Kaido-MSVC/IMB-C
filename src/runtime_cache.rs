@@ -390,7 +390,7 @@ fn rename_relative(file: &File, root: &File, name: &str) -> io::Result<()> {
         NtSetInformationFile(
             file.as_raw_handle(),
             status.as_mut_ptr().cast(),
-            (&info as *const RenameInfo).cast(),
+            (&raw const info).cast(),
             std::mem::size_of::<RenameInfo>() as u32,
             10, // FileRenameInformation
         )
@@ -405,7 +405,7 @@ fn rename_relative(file: &File, root: &File, name: &str) -> io::Result<()> {
 
 fn user_sid() -> io::Result<String> {
     let mut token = std::ptr::null_mut();
-    if unsafe { OpenProcessToken(GetCurrentProcess(), 8, &mut token) } == 0 {
+    if unsafe { OpenProcessToken(GetCurrentProcess(), 8, &raw mut token) } == 0 {
         return Err(io::Error::last_os_error());
     }
     struct Token(Handle);
@@ -419,17 +419,19 @@ fn user_sid() -> io::Result<String> {
     let token = Token(token);
     let mut size = 0;
     unsafe {
-        GetTokenInformation(token.0, 1, std::ptr::null_mut(), 0, &mut size);
+        GetTokenInformation(token.0, 1, std::ptr::null_mut(), 0, &raw mut size);
     }
     if (size as usize) < std::mem::size_of::<usize>() * 2 {
         return Err(io::Error::other("Token 使用者大小錯誤"));
     }
     let mut data = vec![0usize; (size as usize).div_ceil(std::mem::size_of::<usize>())];
-    if unsafe { GetTokenInformation(token.0, 1, data.as_mut_ptr().cast(), size, &mut size) } == 0 {
+    if unsafe { GetTokenInformation(token.0, 1, data.as_mut_ptr().cast(), size, &raw mut size) }
+        == 0
+    {
         return Err(io::Error::last_os_error());
     }
     let mut text = std::ptr::null_mut();
-    if unsafe { ConvertSidToStringSidW(data[0] as Handle, &mut text) } == 0 {
+    if unsafe { ConvertSidToStringSidW(data[0] as Handle, &raw mut text) } == 0 {
         return Err(io::Error::last_os_error());
     }
     let owner = Local(text.cast());
@@ -463,7 +465,7 @@ impl Descriptor {
             ConvertStringSecurityDescriptorToSecurityDescriptorW(
                 wide.as_ptr(),
                 1,
-                &mut sd,
+                &raw mut sd,
                 std::ptr::null_mut(),
             )
         } == 0
@@ -474,8 +476,9 @@ impl Descriptor {
     }
     fn dacl(&self) -> io::Result<Handle> {
         let (mut present, mut defaulted, mut acl) = (0, 0, std::ptr::null_mut());
-        if unsafe { GetSecurityDescriptorDacl(self.0.0, &mut present, &mut acl, &mut defaulted) }
-            == 0
+        if unsafe {
+            GetSecurityDescriptorDacl(self.0.0, &raw mut present, &raw mut acl, &raw mut defaulted)
+        } == 0
             || present == 0
             || acl.is_null()
         {
@@ -522,9 +525,9 @@ fn dacl_matches(file: &File, expected: &Descriptor) -> io::Result<bool> {
             4,
             std::ptr::null_mut(),
             std::ptr::null_mut(),
-            &mut dacl,
+            &raw mut dacl,
             std::ptr::null_mut(),
-            &mut descriptor,
+            &raw mut descriptor,
         )
     };
     if error != 0 {
@@ -532,7 +535,9 @@ fn dacl_matches(file: &File, expected: &Descriptor) -> io::Result<bool> {
     }
     let descriptor = Local(descriptor);
     let (mut control, mut revision) = (0u16, 0u32);
-    if unsafe { GetSecurityDescriptorControl(descriptor.0, &mut control, &mut revision) } == 0 {
+    if unsafe { GetSecurityDescriptorControl(descriptor.0, &raw mut control, &raw mut revision) }
+        == 0
+    {
         return Err(io::Error::last_os_error());
     }
     Ok(control & 0x1000 != 0 // SE_DACL_PROTECTED
@@ -1326,9 +1331,9 @@ pub(super) mod test_support {
                     4,
                     std::ptr::null_mut(),
                     std::ptr::null_mut(),
-                    &mut dacl,
+                    &raw mut dacl,
                     std::ptr::null_mut(),
-                    &mut sd,
+                    &raw mut sd,
                 )
             },
             0
@@ -1341,7 +1346,7 @@ pub(super) mod test_support {
                     sd.0,
                     1,
                     4,
-                    &mut text,
+                    &raw mut text,
                     std::ptr::null_mut(),
                 )
             },
