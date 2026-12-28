@@ -19,6 +19,6 @@ IMB-C 是 Windows x64 的批次圖片轉檔工具，提供 Slint 圖形介面與
 
 ## 原始碼與授權
 
-Windows 建置使用 Rust 1.100.0、MSVC 與 Windows SDK。Rust 套件版本依 `Cargo.lock`，Slint 為 1.19.1。參閱 [建置說明](docs/build-2.0.0.md) 及 [變更紀錄](CHANGELOG.md)。
+Windows 建置使用 Rust 1.101.0、MSVC 與 Windows SDK。Rust 套件版本依 `Cargo.lock`，Slint 為 1.19.1。參閱 [建置說明](docs/build-2.0.0.md) 及 [變更紀錄](CHANGELOG.md)。
 
 IMB-C 自有程式碼依 [MIT](LICENSE) 授權。外部元件依 [第三方告知](THIRD-PARTY-NOTICES.md) 所列條款提供，Microsoft DLL 適用其專有授權。LGPL 對應來源、建置材料及替換方式見 [LGPL 對應來源與替換方式](LGPL-REPLACEMENT.md)。

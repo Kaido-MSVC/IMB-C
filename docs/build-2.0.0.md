@@ -1,6 +1,6 @@
 # 建置 IMB-C v2.0.0
 
-使用 Windows x64、Rust 1.100.0 MSVC 工具鏈、MSVC 與 Windows SDK。參考建置使用 MSVC 14.52.37025、Windows SDK 10.0.28000.0 與 Slint 1.19.1。
+使用 Windows x64、Rust 1.101.0 MSVC 工具鏈、MSVC 與 Windows SDK。參考建置使用 MSVC 14.52.37025、Windows SDK 10.0.28000.0 與 Slint 1.19.1。
 
 進入來源包的 `source` 目錄執行：
 
