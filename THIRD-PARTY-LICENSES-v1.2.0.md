@@ -4,9 +4,9 @@
 
 |範圍|版本/授權與完整清單位置|
 |---|---|
-|Slint|1.18.1，選 Royalty-free 2.0；licenses/rust 各 Slint crate/LICENSES，§2(a) 對照詳 FINAL-ACCEPTANCE-v1.2.0.md。|
+|Slint|1.19.1，選 Royalty-free 2.0；licenses/rust 各 Slint crate/LICENSES，§2(a) 對照詳 FINAL-ACCEPTANCE-v1.2.0.md。|
 |Rust 依賴|licenses/RUST-INVENTORY.csv、RUST-AUDIT.json、RUST-NOTICE-SOURCES.json；宣告 OR 不代表全選，選擇規則見 THIRD-PARTY-NOTICES.md；完整 notices 在 licenses/rust。|
-|SHA-256 新增 crates|sha2 0.10.9 等七個，licenses/RUST-V1.2-ADDITIONS.json；MIT 選項及原文保留。|
+|SHA-256 新增 crates|sha2 0.11.3 等八個，licenses/RUST-V1.2-ADDITIONS.json；MIT 選項及原文保留。|
 |ImageMagick|7.1.2-34 Q16-HDRI，ImageMagick license；licenses/ImageMagick-LICENSE.txt、ImageMagick-THIRD-PARTY-NOTICES.txt、NATIVE-INVENTORY.json。全上游 SBOM 包含未出貨元件，實包以 NATIVE-DEPENDENCIES-v1.2.json 為準。|
 |TIFF 新依賴|libtiff 4.7.2（libtiff license）、liblzma 5.8.4（0BSD）、Zstandard 1.5.7（BSD-3-Clause 選項）；licenses/v12-native。|
 |JXL|libjxl 0.12.0（BSD-3-Clause）、Brotli 1.2.0（MIT）、Highway（Apache-2.0）；licenses/jxl-tools/LICENSE.*，AUTHORS/PATENTS 與 PROVENANCE.json；v12-native 保留 Brotli 原文。|
