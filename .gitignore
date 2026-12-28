@@ -55,6 +55,7 @@ __pycache__/
 /docs/*
 !/docs/v1.4-plan.md
 !/docs/build-2.0.0.md
+!/docs/v2.0-known-issues.md
 !/docs/v1.4-development.md
 !/docs/v1.4-dng-evaluation.md
 !/docs/v1.4-test-report.md
