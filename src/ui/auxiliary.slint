@@ -110,10 +110,20 @@ export component AboutWindow inherits Window {
     icon: @image-url("../../assets/app.png");
     width: 680px; height: 600px;
     in property <string> third-party-notices;
-    VerticalBox {
+    callback open-slint-website();
+    content := VerticalBox {
         Text { text: root.product-title; font-size: 21px; }
         Text { text: root.words[2] + "\n" + root.words[12]; wrap: word-wrap; }
-        AboutSlint { }
+        logo := AboutSlint { }
         TextEdit { text: root.third-party-notices; read-only: true; vertical-stretch: 1; }
+    }
+    // 透明，疊在標誌內建的點擊區之上：內建的會經 webbrowser 啟動瀏覽器，
+    // 使瀏覽器可能繼承引擎正在使用的控制代碼。放在版面之外，不影響標誌外觀與配置。
+    TouchArea {
+        x: content.x + logo.x;
+        y: content.y + logo.y;
+        width: logo.width;
+        height: logo.height;
+        clicked => { root.open-slint-website(); }
     }
 }

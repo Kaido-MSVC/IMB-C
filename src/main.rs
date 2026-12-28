@@ -442,6 +442,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     settings.on_show_help(move || {
         let _ = hw.unwrap().show();
     });
+    about.on_open_slint_website(open_slint_website);
     let bw = about.as_weak();
     app.on_show_about(move || {
         let _ = bw.unwrap().show();
@@ -852,6 +853,19 @@ fn open_report(path: Option<PathBuf>, words: &slint::ModelRc<slint::SharedString
     }
 }
 
+/// 與 `AboutSlint` 內建連結相同的網址。
+const SLINT_WEBSITE: &str = "https://slint.dev";
+
+fn open_slint_website() {
+    if let Err(e) = shell_open(SLINT_WEBSITE.as_ref()) {
+        rfd::MessageDialog::new()
+            .set_title("IMB-C")
+            .set_level(rfd::MessageLevel::Error)
+            .set_description(format!("{SLINT_WEBSITE}\n{e}"))
+            .show();
+    }
+}
+
 fn load_warning_page(window: &WarningWindow, path: Option<&std::path::Path>, page: i32) {
     let Some(path) = path else {
         window.set_content(window.get_report_error());
@@ -911,6 +925,15 @@ fn apply_auxiliary_text(app: &AppWindow, about: &AboutWindow, help: &HelpWindow)
 /// Open a file with its associated program; failures are returned, never panicked on.
 #[cfg(windows)]
 fn open_with_default_app(path: &std::path::Path) -> Result<(), String> {
+    if path.as_os_str().is_empty() || !path.is_file() {
+        return Err(std::io::Error::from(std::io::ErrorKind::NotFound).to_string());
+    }
+    shell_open(path.as_os_str())
+}
+
+/// `ShellExecuteW` 不會讓新程序繼承本程序的控制代碼，不需要走 `SPAWN_LOCK`。
+#[cfg(windows)]
+fn shell_open(target: &std::ffi::OsStr) -> Result<(), String> {
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "shell32")]
     unsafe extern "system" {
@@ -923,12 +946,9 @@ fn open_with_default_app(path: &std::path::Path) -> Result<(), String> {
             show: i32,
         ) -> isize;
     }
-    if path.as_os_str().is_empty() || !path.is_file() {
-        return Err(std::io::Error::from(std::io::ErrorKind::NotFound).to_string());
-    }
     let wide = |s: &std::ffi::OsStr| s.encode_wide().chain(Some(0)).collect::<Vec<u16>>();
     let operation = wide("open".as_ref());
-    let file = wide(path.as_os_str());
+    let file = wide(target);
     // SAFETY: both strings are NUL-terminated UTF-16 buffers that outlive the call.
     let code = unsafe {
         ShellExecuteW(
@@ -1002,6 +1022,13 @@ mod warning_ui_tests {
         assert!(super::open_with_default_app(&dir.path().join("無 報告.txt")).is_err());
         assert!(super::open_with_default_app(std::path::Path::new("")).is_err());
         assert!(super::open_with_default_app(dir.path()).is_err());
+    }
+    #[test]
+    #[cfg(windows)]
+    fn shell_open_failure_is_returned() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("不存在.imbc-missing");
+        assert!(super::shell_open(missing.as_os_str()).is_err());
     }
     #[test]
     fn final_150_warning_counts_and_report_survive_200_line_log() {
