@@ -25,6 +25,7 @@ use std::{
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 slint::slint! {
+    #[edition = "1.19"]
     export { Palette } from "std-widgets.slint";
     export { AppWindow } from "ui/app.slint";
     export { SettingsWindow } from "ui/settings.slint";
