@@ -158,7 +158,8 @@ impl ProcessGuard {
     ) -> io::Result<std::process::Child> {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x0800_0004); // CREATE_NO_WINDOW | CREATE_SUSPENDED
-        let mut child = command.spawn()?;
+        use super::low_integrity::LockedCommand as _;
+        let mut child = command.spawn_locked()?;
         let result = self
             .assign(&child)
             .and_then(|()| Self::resume_primary(&child));
@@ -370,6 +371,7 @@ fn spawn_failure(primary: io::Error, wait: io::Result<()>, tree: io::Result<()>)
 
 #[cfg(test)]
 mod tests {
+    use super::super::low_integrity::LockedCommand as _;
     #[test]
     fn external_job_enforces_reserved_commit_limit() {
         let dir = tempfile::tempdir().unwrap();
@@ -456,7 +458,7 @@ mod tests {
         let guard = ProcessGuard::new().unwrap();
         let mut child = Command::new(shell()).args(["-NoProfile", "-NonInteractive", "-Command",
             "$p=Start-Process -WindowStyle Hidden -PassThru powershell.exe -ArgumentList '-NoProfile -NonInteractive -Command Start-Sleep -Seconds 30'; [Console]::WriteLine($p.Id); [Console]::Out.Flush(); Start-Sleep -Seconds 30"])
-            .creation_flags(0x0800_0000).stdout(Stdio::piped()).spawn().unwrap();
+            .creation_flags(0x0800_0000).stdout(Stdio::piped()).spawn_locked().unwrap();
         guard.assign(&child).unwrap();
         let mut line = String::new();
         BufReader::new(child.stdout.take().unwrap())
@@ -490,7 +492,7 @@ mod tests {
             .args(["memory_child_fixture", "--ignored", "--test-threads=1"])
             .env("IMBC_SECURITY_MEMORY_CHILD", &gate)
             .stdout(std::process::Stdio::null())
-            .spawn()
+            .spawn_locked()
             .unwrap();
         guard.assign(&child).unwrap();
         std::fs::write(gate, b"ready").unwrap();
@@ -514,7 +516,7 @@ mod tests {
                 "[Console]::WriteLine($PID); [Console]::Out.Flush(); Start-Sleep -Seconds 30",
             ])
             .stdout(std::process::Stdio::piped())
-            .spawn()
+            .spawn_locked()
             .unwrap();
         guard.assign(&child).unwrap();
         let mut line = String::new();
@@ -541,7 +543,7 @@ mod tests {
             .args(["parent_exit_fixture", "--ignored", "--test-threads=1"])
             .env("IMBC_SECURITY_EXIT_CHILD", dir.path())
             .stdout(std::process::Stdio::null())
-            .spawn()
+            .spawn_locked()
             .unwrap();
         let started = std::time::Instant::now();
         while !dir.path().join("pid").exists() {

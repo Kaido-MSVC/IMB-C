@@ -14,6 +14,8 @@ mod filesystem_safety;
 mod instance_ledger;
 #[path = "low_integrity.rs"]
 mod low_integrity;
+#[cfg(test)]
+pub(crate) use low_integrity::LockedCommand;
 #[cfg(windows)]
 #[path = "process_guard.rs"]
 mod process_guard;
@@ -3755,6 +3757,7 @@ mod tests {
         let home = engine.parent().unwrap();
         let mut cmd = Command::new(engine);
         cmd.current_dir(home)
+            .stdin(Stdio::null())
             .env("PATH", private_engine_path(home).unwrap())
             .env("MAGICK_HOME", home)
             .env("MAGICK_CONFIGURE_PATH", home)
@@ -3771,7 +3774,7 @@ mod tests {
                 "%[opaque] %[fx:p{0,0}.r] %[fx:p{0,0}.g] %[fx:p{0,0}.b] %[fx:p{0,0}.a]",
             ])
             .arg(path)
-            .output()
+            .output_locked()
             .unwrap();
         assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
         let text = String::from_utf8(r.stdout).unwrap();
@@ -3884,7 +3887,7 @@ mod tests {
                     .args(["-format", "%m %wx%h"])
                     .stdin(Stdio::from(File::open(&output).unwrap()))
                     .arg(format.input_coder())
-                    .output()
+                    .output_locked()
                     .unwrap();
                 assert!(
                     result.status.success(),

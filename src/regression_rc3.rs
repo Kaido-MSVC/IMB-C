@@ -169,7 +169,7 @@ fn fixture(mode: &str, envs: &[(&str, &std::ffi::OsStr)]) -> Child {
     for (k, v) in envs {
         command.env(k, v);
     }
-    command.spawn().unwrap()
+    command.spawn_locked().unwrap()
 }
 /// 讀到以 `prefix` 開頭的行為止（忽略測試框架輸出）。
 fn read_marker(child: &mut Child, prefix: &str) -> String {
@@ -237,7 +237,7 @@ fn rc3_cleanup_preserves_unknown_replaced_and_reparse_directories() {
         .arg(root.join("1.0.0-junction"))
         .arg(&outside)
         .stdout(Stdio::null())
-        .status()
+        .status_locked()
         .unwrap();
     assert!(status.success());
     let before = (

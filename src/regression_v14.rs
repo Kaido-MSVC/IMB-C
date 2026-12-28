@@ -78,7 +78,8 @@ fn v14_large_formats() {
                 .arg(&path)
                 .arg("--report-json")
                 .arg(&report)
-                .output()
+                .stdin(Stdio::null())
+                .output_locked()
                 .unwrap();
             assert_eq!(status.status.code(), Some(0));
             let j: serde_json::Value = serde_json::from_slice(&fs::read(report).unwrap()).unwrap();
@@ -196,7 +197,8 @@ fn v14_runtime_formats() {
                     .arg(&output)
                     .arg("--report-json")
                     .arg(&report)
-                    .output()
+                    .stdin(Stdio::null())
+                    .output_locked()
                     .unwrap();
                 assert_eq!(
                     result.status.code(),

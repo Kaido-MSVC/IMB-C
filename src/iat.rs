@@ -558,6 +558,7 @@ fn memory_ceiling_mib() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::engine::LockedCommand as _;
     use serde_json::json;
     #[test]
     fn avif_verdict_preserves_tool_code_without_false_verified() {
@@ -793,7 +794,7 @@ mod tests {
             ])
             .env("IMBC_IAT_EXIT_FIXTURE", marker.path())
             .stdout(std::process::Stdio::null())
-            .spawn()
+            .spawn_locked()
             .unwrap();
         let ready = marker.path().join("ready.json");
         let start = Instant::now();

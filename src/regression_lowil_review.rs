@@ -465,7 +465,7 @@ fn appcontainer_stale_profiles_only_recovered_for_dead_creators() {
     use low_integrity::test_support as t;
     let mut dead = Command::new(windows_directory().unwrap().join("System32/cmd.exe"))
         .args(["/d", "/c", "exit 0"])
-        .spawn()
+        .spawn_locked()
         .unwrap();
     let dead_pid = dead.id();
     dead.wait().unwrap();
@@ -478,7 +478,7 @@ fn appcontainer_stale_profiles_only_recovered_for_dead_creators() {
         ])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .spawn()
+        .spawn_locked()
         .unwrap();
     let dead_name = format!("{}{dead_pid}.test-dead", t::PREFIX);
     let live_name = format!("{}{}.test-live", t::PREFIX, live.id());

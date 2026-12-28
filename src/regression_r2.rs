@@ -300,7 +300,7 @@ fn r2_policy_actual_broad_grant_detected_without_system_changes() {
     let result = cmd
         .env("MAGICK_CONFIGURE_PATH", paths)
         .args(["-list", "policy"])
-        .output()
+        .output_locked()
         .unwrap();
     assert!(result.status.success());
     let listing = String::from_utf8_lossy(&result.stdout);
@@ -397,7 +397,8 @@ fn r2_anonymous_temp_survives_clone_then_os_cleans_after_exit() {
             "--nocapture",
         ])
         .env("IMBC_R2_CHILD_TEMP_ROOT", dir.path())
-        .output()
+        .stdin(Stdio::null())
+        .output_locked()
         .unwrap();
     assert!(
         child.status.success(),

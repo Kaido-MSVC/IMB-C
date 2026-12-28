@@ -111,7 +111,7 @@ fn lowil_child_fixture() {
             ])
             .stdout(Stdio::null())
             .stderr(Stdio::null())
-            .spawn()
+            .spawn_locked()
             .is_err()
     );
     println!("lowil-boundary-ok");
@@ -573,7 +573,7 @@ fn security_child_environment_is_explicit_and_uses_owned_temp() {
     use std::os::windows::process::CommandExt;
     let output = command.creation_flags(0x0800_0000).args(["-NoProfile", "-NonInteractive", "-Command",
         "$ErrorActionPreference='Stop'; if ($env:UNRELATED_SECRET -or $env:MAGICK_MAP_LIMIT) { throw 'unexpected environment' }; foreach($n in @('TEMP','TMP','TMPDIR','HOME','USERPROFILE','APPDATA','LOCALAPPDATA')) { if([Environment]::GetEnvironmentVariable($n) -ne $env:MAGICK_TEMPORARY_PATH) { throw $n } }; [Console]::Write('whitelist-ok')"])
-        .output().unwrap();
+        .stdin(Stdio::null()).output_locked().unwrap();
     assert!(
         output.status.success(),
         "{}",
@@ -810,7 +810,7 @@ fn security_core_ignores_stealth_policy_and_delegate_search_paths() {
         .env("HOME", foreign.path())
         .env("MAGICK_CODER_MODULE_PATH", foreign.path())
         .env("MAGICK_FILTER_MODULE_PATH", foreign.path());
-    let listing = command.args(["-list", "policy"]).output().unwrap();
+    let listing = command.args(["-list", "policy"]).output_locked().unwrap();
     assert!(listing.status.success());
     let listing = String::from_utf8_lossy(&listing.stdout);
     validate_policy_listing(&listing, &engine.parent().unwrap().join("policy.xml")).unwrap();
@@ -821,7 +821,7 @@ fn security_core_ignores_stealth_policy_and_delegate_search_paths() {
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
+        .spawn_locked()
         .unwrap();
     let mut child = output;
     child
@@ -1229,7 +1229,7 @@ fn crash_instance_fixture() {
             "Start-Sleep -Seconds 60",
         ])
         .creation_flags(0x0800_0004) // CREATE_NO_WINDOW | CREATE_SUSPENDED
-        .spawn()
+        .spawn_locked()
         .unwrap();
     fs::write(state.join("orphan.pid"), child.id().to_string()).unwrap();
     std::mem::forget(child);
@@ -1252,7 +1252,7 @@ fn security_crashed_instance_residue_is_recovered() {
         "Start-Sleep -Seconds 60",
     ])
     .stdout(std::process::Stdio::null())
-    .spawn()
+    .spawn_locked()
     .unwrap();
     let user_file = state.path().join("user-photo.png");
     fs::write(&user_file, b"original").unwrap();
@@ -1260,7 +1260,7 @@ fn security_crashed_instance_residue_is_recovered() {
         .args(["crash_instance_fixture", "--ignored", "--test-threads=1"])
         .env("IMBC_CRASH_FIXTURE", state.path())
         .stdout(std::process::Stdio::null())
-        .status()
+        .status_locked()
         .unwrap();
     assert_eq!(status.code(), Some(9));
     let orphan: u32 = fs::read_to_string(state.path().join("orphan.pid"))
@@ -1347,7 +1347,7 @@ fn security_ledger_reservations_hold_across_processes() {
                 .env("IMBC_LEDGER_FIXTURE", state.path())
                 .env("IMBC_LEDGER_NAME", format!("c{i}"))
                 .stdout(std::process::Stdio::null())
-                .spawn()
+                .spawn_locked()
                 .unwrap()
         })
         .collect();

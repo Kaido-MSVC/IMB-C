@@ -20,6 +20,38 @@ type Handle = *mut c_void;
 // 僅序列化本啟動器短暫可繼承控制代碼的存活區間；其他啟動器須自行協調。
 static SPAWN_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+/// 測試用：以 `std::process::Command` 啟動子程序時也走 `SPAWN_LOCK`。
+///
+/// `Command` 會讓子程序繼承當下所有可繼承的控制代碼；若剛好落在其他測試啟動引擎的
+/// 空窗，就會連帶拿走對方的來源檔與管線，使對方的清理失敗。
+/// 鎖只涵蓋建立程序的瞬間，等待結束與讀取輸出都在釋放之後，因此不會巢狀取得。
+#[cfg(test)]
+pub(crate) trait LockedCommand {
+    fn spawn_locked(&mut self) -> io::Result<std::process::Child>;
+    /// 擷取 stdout／stderr；與 `Command::output` 不同，stdin 需由呼叫端指定。
+    fn output_locked(&mut self) -> io::Result<std::process::Output>;
+    fn status_locked(&mut self) -> io::Result<ExitStatus>;
+}
+#[cfg(test)]
+impl LockedCommand for Command {
+    fn spawn_locked(&mut self) -> io::Result<std::process::Child> {
+        // 其他測試 panic 不應連帶讓這裡失敗；鎖沒有保護任何資料。
+        let _lock = SPAWN_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        self.spawn()
+    }
+    fn output_locked(&mut self) -> io::Result<std::process::Output> {
+        self.stdout(std::process::Stdio::piped())
+            .stderr(std::process::Stdio::piped())
+            .spawn_locked()?
+            .wait_with_output()
+    }
+    fn status_locked(&mut self) -> io::Result<ExitStatus> {
+        self.spawn_locked()?.wait()
+    }
+}
+
 /// 普通權限外部工具：原子加入獨立 Job，明確繼承三個標準串流；不套用 Low IL Token。
 pub(super) fn spawn_regular(
     executable: &std::path::Path,
